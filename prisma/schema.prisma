@@ -1,0 +1,1156 @@
+// Rejuvenating Spa — shared database (spec §12).
+//
+// System 2 (this website & store) and System 1 (the operations platform in
+// ../Spa_Internal) share ONE database. This schema covers every entity the
+// website reads or writes. Ops-only entities (purchase orders, suppliers,
+// commissions, maintenance tickets, checklists, cash-ups) are added by System 1
+// in the same schema when it is built; nothing here needs to change for that.
+//
+// Money is stored as whole Naira (Int). Paystack amounts are converted to kobo
+// at the gateway boundary only (lib/payments).
+//
+// Times are stored in UTC. The spa runs on Africa/Lagos (UTC+1, no DST).
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Organisation ───────────────────────────────────────────────────────────
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  address   String
+  city      String
+  phone     String
+  whatsapp  String
+  email     String
+  latitude  Float?
+  longitude Float?
+  timezone  String   @default("Africa/Lagos")
+  /// [{ day: 0-6 (Sun=0), open: "09:00", close: "20:00" }] — absent day = closed
+  hours     Json
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  rooms     Room[]
+  equipment Equipment[]
+  staff     Staff[]
+  shifts    Shift[]
+  blocks    Block[]
+  bookings  Booking[]
+  stock     ProductStock[]
+  movements StockMovement[]
+}
+
+/// Business rules (§9). Key/value so every default is configurable without a deploy.
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Catalogue (owned by System 1, read by the website) ───────────────────
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  sort        Int       @default(0)
+  services    Service[]
+}
+
+model Service {
+  id              String          @id @default(cuid())
+  categoryId      String
+  category        ServiceCategory @relation(fields: [categoryId], references: [id])
+  name            String
+  slug            String          @unique
+  tagline         String?
+  description     String
+  benefits        String[]
+  suitableFor     String?
+  avoidIf         String?
+  whatToExpect    String?
+  durationMin     Int
+  bufferMin       Int             @default(15)
+  price           Int
+  /// Peak/off-peak, weekend, therapist level, member price: [{ type, value, ... }]
+  priceRules      Json?
+  requiredSkill   String
+  /// Room types this service can run in (e.g. ["TREATMENT"], ["FACIAL"]).
+  roomTypes       String[]
+  equipmentType   String?
+  /// Contraindication codes that trigger an alert (e.g. ["HIGH_BLOOD_PRESSURE"]).
+  contraindications String[]
+  images          String[]
+  onlineBookable  Boolean         @default(true)
+  /// Override of the default deposit rule: { percent } or { fixed } or { none: true }
+  depositRule     Json?
+  isFeatured      Boolean         @default(false)
+  isActive        Boolean         @default(true)
+  sort            Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  addOns          AddOn[]         @relation("ServiceAddOns")
+  bookingItems    BookingItem[]
+  packageItems    PackageItem[]
+  reviews         Review[]
+  credits         ClientCredit[]
+  giftCards       GiftCard[]
+  blogPosts       BlogPost[]      @relation("PostServices")
+  recipe          ServiceRecipe[]
+  waitlist        WaitlistEntry[]
+}
+
+model AddOn {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  price       Int
+  durationMin Int       @default(0)
+  isActive    Boolean   @default(true)
+  services    Service[] @relation("ServiceAddOns")
+}
+
+/// Back-bar recipe: product consumed per treatment (deducted by System 1 on completion).
+model ServiceRecipe {
+  id        String  @id @default(cuid())
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Float
+  unit      String
+}
+
+enum PackageKind {
+  EXPERIENCE // booked as a bundle on one visit (Couples Retreat, Bridal Glow Day)
+  SERIES     // credits used over several visits (5 massages for the price of 4)
+}
+
+model Package {
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  kind         PackageKind
+  /// COUPLES | BRIDAL | BIRTHDAY | CORPORATE | WELLNESS
+  theme        String
+  tagline      String?
+  description  String
+  inclusions   String[]
+  image        String?
+  price        Int
+  compareAt    Int?
+  /// Guests per booking for EXPERIENCE packages (2 for couples).
+  guests       Int           @default(1)
+  validityDays Int           @default(180)
+  isActive     Boolean       @default(true)
+  isFeatured   Boolean       @default(false)
+  sort         Int           @default(0)
+  items        PackageItem[]
+  credits      ClientCredit[]
+}
+
+model PackageItem {
+  id        String  @id @default(cuid())
+  packageId String
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+  quantity  Int     @default(1)
+  sort      Int     @default(0)
+}
+
+// ─── Resources ─────────────────────────────────────────────────────────────
+
+model Room {
+  id        String        @id @default(cuid())
+  branchId  String
+  branch    Branch        @relation(fields: [branchId], references: [id])
+  name      String
+  /// Types of treatment this room supports, e.g. ["TREATMENT","COUPLES"]
+  types     String[]
+  capacity  Int           @default(1)
+  /// AVAILABLE | IN_USE | NEEDS_CLEANING | OUT_OF_ORDER (live status, System 1)
+  status    String        @default("AVAILABLE")
+  isActive  Boolean       @default(true)
+  sort      Int           @default(0)
+  items     BookingItem[]
+  blocks    Block[]
+}
+
+model Equipment {
+  id       String        @id @default(cuid())
+  branchId String
+  branch   Branch        @relation(fields: [branchId], references: [id])
+  name     String
+  type     String
+  isActive Boolean       @default(true)
+  items    BookingItem[]
+}
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  FRONT_DESK
+  THERAPIST
+  ATTENDANT
+  INVENTORY
+  ACCOUNTANT
+  CONTENT_EDITOR
+}
+
+model Staff {
+  id             String        @id @default(cuid())
+  branchId       String?
+  branch         Branch?       @relation(fields: [branchId], references: [id])
+  role           StaffRole
+  firstName      String
+  lastName       String
+  slug           String        @unique
+  title          String?
+  bio            String?
+  photo          String?
+  gender         String?
+  /// SENIOR | JUNIOR — drives therapist-level pricing
+  level          String?
+  skills         String[]
+  specialties    String[]
+  languages      String[]
+  email          String?       @unique
+  phone          String?
+  passwordHash   String?
+  isBookable     Boolean       @default(false)
+  showOnWebsite  Boolean       @default(false)
+  isActive       Boolean       @default(true)
+  sort           Int           @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime      @default(now())
+
+  shifts         Shift[]
+  blocks         Block[]
+  bookingItems   BookingItem[]
+  posts          BlogPost[]
+}
+
+enum ShiftType {
+  WORK
+  LEAVE
+  BREAK
+}
+
+model Shift {
+  id       String    @id @default(cuid())
+  staffId  String
+  staff    Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  branchId String
+  branch   Branch    @relation(fields: [branchId], references: [id])
+  start    DateTime
+  end      DateTime
+  type     ShiftType @default(WORK)
+
+  @@index([branchId, start])
+  @@index([staffId, start])
+}
+
+/// Breaks, training, room maintenance, public holidays, private events.
+/// staffId and roomId both null = whole branch closed.
+model Block {
+  id       String   @id @default(cuid())
+  branchId String
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  staffId  String?
+  staff    Staff?   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  roomId   String?
+  room     Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  start    DateTime
+  end      DateTime
+  reason   String
+
+  @@index([branchId, start])
+}
+
+// ─── Clients ───────────────────────────────────────────────────────────────
+
+model Client {
+  id               String    @id @default(cuid())
+  firstName        String
+  lastName         String    @default("")
+  /// E.164, e.g. +2348012345678 — also the WhatsApp number
+  phone            String?   @unique
+  email            String?   @unique
+  birthday         DateTime?
+  gender           String?
+  howHeard         String?
+  /// { therapistId, therapistGender, pressure, music, temperature, refreshments }
+  preferences      Json?
+  tags             String[]
+  /// { whatsapp: bool, sms: bool, email: bool, updatedAt }
+  marketingConsent Json?
+  loyaltyPoints    Int       @default(0)
+  tier             String    @default("SILVER")
+  storeCredit      Int       @default(0)
+  referralCode     String    @unique
+  referredById     String?
+  referredBy       Client?   @relation("Referrals", fields: [referredById], references: [id])
+  referrals        Client[]  @relation("Referrals")
+  noShowCount      Int       @default(0)
+  isDeleted        Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  lastVisitAt      DateTime?
+
+  intakeForms      IntakeForm[]
+  bookings         Booking[]
+  orders           Order[]
+  credits          ClientCredit[]
+  subscriptions    Subscription[]
+  loyalty          LoyaltyTransaction[]
+  creditTxns       StoreCreditTransaction[]
+  reviews          Review[]
+  messages         MessageLog[]
+  addresses        Address[]
+  wishlist         WishlistItem[]
+  giftCardsBought  GiftCard[]    @relation("GiftBuyer")
+  dataRequests     DataRequest[]
+  carts            Cart[]
+  waitlist         WaitlistEntry[]
+}
+
+/// Health & consent form. Sensitive detail is AES-256-GCM encrypted (lib/crypto.js);
+/// only contraindication FLAGS are stored in clear so desk and therapist alerts work.
+model IntakeForm {
+  id                String   @id @default(cuid())
+  clientId          String
+  client            Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  encryptedAnswers  String
+  contraindications String[]
+  hasAllergies      Boolean  @default(false)
+  isPregnant        Boolean  @default(false)
+  signatureName     String
+  consentPhotos     Boolean  @default(false)
+  signedAt          DateTime @default(now())
+  expiresAt         DateTime
+
+  @@index([clientId, signedAt])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  /// phone (E.164) or lower-cased email
+  target    String
+  codeHash  String
+  purpose   String   @default("LOGIN")
+  attempts  Int      @default(0)
+  ip        String?
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([target, createdAt])
+  @@index([ip, createdAt])
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  clientId  String
+  client    Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  label     String  @default("Home")
+  line1     String
+  area      String
+  city      String  @default("Lagos")
+  state     String  @default("Lagos")
+  zoneId    String?
+  zone      DeliveryZone? @relation(fields: [zoneId], references: [id])
+  isDefault Boolean @default(false)
+}
+
+model WishlistItem {
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([clientId, productId])
+}
+
+enum DataRequestType {
+  EXPORT
+  DELETE
+}
+
+/// NDPA 2023 data-subject requests.
+model DataRequest {
+  id          String          @id @default(cuid())
+  clientId    String
+  client      Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type        DataRequestType
+  status      String          @default("PENDING")
+  createdAt   DateTime        @default(now())
+  completedAt DateTime?
+}
+
+// ─── Bookings ──────────────────────────────────────────────────────────────
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  BOOKED
+  CONFIRMED
+  CHECKED_IN
+  IN_TREATMENT
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum BookingSource {
+  FRONT_DESK
+  PHONE
+  WALK_IN
+  WEBSITE
+  WHATSAPP
+  CORPORATE
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  ref             String        @unique
+  /// Secret for the "manage booking" link (no login required).
+  manageToken     String        @unique
+  clientId        String
+  client          Client        @relation(fields: [clientId], references: [id])
+  branchId        String
+  branch          Branch        @relation(fields: [branchId], references: [id])
+  status          BookingStatus @default(PENDING_PAYMENT)
+  source          BookingSource @default(WEBSITE)
+  /// SINGLE | COUPLES | GROUP | EXPERIENCE
+  type            String        @default("SINGLE")
+  packageId       String?
+  totalAmount     Int
+  depositAmount   Int           @default(0)
+  paidAmount      Int           @default(0)
+  discountAmount  Int           @default(0)
+  promotionId     String?
+  promotion       Promotion?    @relation(fields: [promotionId], references: [id])
+  notes           String?
+  /// Booking made for someone else (gifted treatment)
+  forSomeoneElse  Boolean       @default(false)
+  holdExpiresAt   DateTime?
+  start           DateTime
+  end             DateTime
+  rescheduleCount Int           @default(0)
+  cancelledAt     DateTime?
+  cancelReason    String?
+  /// REFUNDED | CREDITED | FORFEITED | NONE
+  depositOutcome  String?
+  createdById     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  items           BookingItem[]
+  payments        Payment[]
+  messages        MessageLog[]
+  reviews         Review[]
+  giftCardTxns    GiftCardTransaction[]
+
+  @@index([branchId, start])
+  @@index([clientId, start])
+  @@index([status, holdExpiresAt])
+}
+
+model BookingItem {
+  id          String     @id @default(cuid())
+  bookingId   String
+  booking     Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  serviceId   String
+  service     Service    @relation(fields: [serviceId], references: [id])
+  staffId     String
+  staff       Staff      @relation(fields: [staffId], references: [id])
+  roomId      String
+  room        Room       @relation(fields: [roomId], references: [id])
+  equipmentId String?
+  equipment   Equipment? @relation(fields: [equipmentId], references: [id])
+  guestIndex  Int        @default(0)
+  guestName   String?
+  start       DateTime
+  /// End of the treatment itself
+  end         DateTime
+  /// End including cleanup buffer — resources are blocked until this time
+  blockedUntil DateTime
+  price       Int
+  /// [{ id, name, price, durationMin }]
+  addOns      Json?
+  /// Paid with a package/membership credit
+  creditId    String?
+  credit      ClientCredit? @relation(fields: [creditId], references: [id])
+
+  @@index([staffId, start])
+  @@index([roomId, start])
+  @@index([equipmentId, start])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id])
+  name      String
+  phone     String
+  email     String?
+  serviceId String
+  service   Service  @relation(fields: [serviceId], references: [id])
+  staffId   String?
+  date      DateTime
+  /// MORNING | AFTERNOON | EVENING | ANY
+  window    String   @default("ANY")
+  status    String   @default("WAITING")
+  createdAt DateTime @default(now())
+
+  @@index([serviceId, date, status])
+}
+
+// ─── Products & stock ──────────────────────────────────────────────────────
+
+model ProductCategory {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  sort        Int       @default(0)
+  products    Product[]
+}
+
+enum ProductType {
+  RETAIL
+  BACKBAR
+  CONSUMABLE
+}
+
+model Product {
+  id                   String           @id @default(cuid())
+  categoryId           String?
+  category             ProductCategory? @relation(fields: [categoryId], references: [id])
+  type                 ProductType      @default(RETAIL)
+  name                 String
+  slug                 String           @unique
+  sku                  String           @unique
+  barcode              String?
+  brand                String
+  tagline              String?
+  description          String
+  ingredients          String?
+  howToUse             String?
+  size                 String?
+  skinTypes            String[]
+  concerns             String[]
+  images               String[]
+  price                Int
+  compareAt            Int?
+  cost                 Int?
+  reorderLevel         Int              @default(5)
+  therapistRecommended Boolean          @default(false)
+  isPublished          Boolean          @default(true)
+  isFeatured           Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  stock                ProductStock[]
+  movements            StockMovement[]
+  orderItems           OrderItem[]
+  reviews              Review[]
+  recipes              ServiceRecipe[]
+  wishlist             WishlistItem[]
+  cartItems            CartItem[]
+  notify               StockNotification[]
+  blogPosts            BlogPost[]       @relation("PostProducts")
+}
+
+/// One shared stock count per product per branch — the desk and the website sell from this row.
+model ProductStock {
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branchId  String
+  branch    Branch  @relation(fields: [branchId], references: [id])
+  onHand    Int     @default(0)
+
+  @@id([productId, branchId])
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  quantity  Int
+  /// SALE | TREATMENT | DELIVERY | WASTE | COUNT | TRANSFER | RETURN | RELEASE
+  reason    String
+  batch     String?
+  expiresOn DateTime?
+  reference String?
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
+}
+
+model StockNotification {
+  id         String    @id @default(cuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  contact    String
+  notifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([productId, contact])
+}
+
+// ─── Cart & orders ─────────────────────────────────────────────────────────
+
+model Cart {
+  id         String     @id @default(cuid())
+  clientId   String?
+  client     Client?    @relation(fields: [clientId], references: [id])
+  promoCode  String?
+  /// Contact captured at checkout — used for abandoned-cart reminders (with consent)
+  email      String?
+  phone      String?
+  convertedAt DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  items      CartItem[]
+}
+
+enum ItemKind {
+  PRODUCT
+  GIFT_CARD
+  PACKAGE
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  kind      ItemKind
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  packageId String?
+  quantity  Int      @default(1)
+  /// Gift card: amount, recipient, message, deliverAt. Package: nothing extra.
+  meta      Json?
+  createdAt DateTime @default(now())
+}
+
+model DeliveryZone {
+  id        String    @id @default(cuid())
+  name      String
+  areas     String[]
+  fee       Int
+  eta       String
+  sort      Int       @default(0)
+  isActive  Boolean   @default(true)
+  orders    Order[]
+  addresses Address[]
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PACKED
+  DISPATCHED
+  READY_FOR_PICKUP
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  ref            String        @unique
+  accessToken    String        @unique
+  clientId       String?
+  client         Client?       @relation(fields: [clientId], references: [id])
+  /// WEB | DESK
+  channel        String        @default("WEB")
+  status         OrderStatus   @default(PENDING_PAYMENT)
+  name           String
+  email          String
+  phone          String
+  /// DELIVERY | PICKUP | DIGITAL
+  fulfilment     String
+  address        Json?
+  zoneId         String?
+  zone           DeliveryZone? @relation(fields: [zoneId], references: [id])
+  subtotal       Int
+  discount       Int           @default(0)
+  deliveryFee    Int           @default(0)
+  creditApplied  Int           @default(0)
+  total          Int
+  promotionId    String?
+  promotion      Promotion?    @relation(fields: [promotionId], references: [id])
+  giftMessage    String?
+  notes          String?
+  trackingUrl    String?
+  stockReleased  Boolean       @default(false)
+  holdExpiresAt  DateTime?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  items          OrderItem[]
+  payments       Payment[]
+  messages       MessageLog[]
+  giftCards      GiftCard[]
+  statusHistory  OrderStatusEvent[]
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      ItemKind
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  packageId String?
+  name      String
+  unitPrice Int
+  quantity  Int
+  total     Int
+  meta      Json?
+}
+
+model OrderStatusEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?
+  actor     String?
+  createdAt DateTime    @default(now())
+}
+
+// ─── Payments ──────────────────────────────────────────────────────────────
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+  NEEDS_REVIEW
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  ref            String        @unique
+  /// PAYSTACK | FLUTTERWAVE | TEST | CASH | CARD | TRANSFER | GIFT_CARD | CREDIT | STORE_CREDIT
+  provider       String
+  /// BOOKING | ORDER | MEMBERSHIP
+  purpose        String
+  amount         Int
+  status         PaymentStatus @default(PENDING)
+  bookingId      String?
+  booking        Booking?      @relation(fields: [bookingId], references: [id])
+  orderId        String?
+  order          Order?        @relation(fields: [orderId], references: [id])
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  giftCardId     String?
+  giftCard       GiftCard?     @relation(fields: [giftCardId], references: [id])
+  email          String?
+  gatewayRef     String?
+  channel        String?
+  refundedAmount Int           @default(0)
+  raw            Json?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([bookingId])
+  @@index([orderId])
+}
+
+/// Idempotency for gateway webhooks — a replayed event is ignored.
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  eventKey   String
+  payload    Json
+  receivedAt DateTime @default(now())
+
+  @@unique([provider, eventKey])
+}
+
+// ─── Gift cards, credits, memberships, loyalty ─────────────────────────────
+
+model GiftCard {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  /// AMOUNT | SERVICE
+  kind           String    @default("AMOUNT")
+  initialValue   Int
+  balance        Int
+  serviceId      String?
+  service        Service?  @relation(fields: [serviceId], references: [id])
+  buyerClientId  String?
+  buyer          Client?   @relation("GiftBuyer", fields: [buyerClientId], references: [id])
+  buyerName      String
+  buyerEmail     String?
+  recipientName  String
+  recipientEmail String?
+  recipientPhone String?
+  message        String?
+  design         String    @default("sage")
+  deliverAt      DateTime
+  deliveredAt    DateTime?
+  expiresAt      DateTime
+  /// PENDING_PAYMENT | ACTIVE | REDEEMED | EXPIRED | VOID
+  status         String    @default("PENDING_PAYMENT")
+  orderId        String?
+  order          Order?    @relation(fields: [orderId], references: [id])
+  createdAt      DateTime  @default(now())
+
+  transactions   GiftCardTransaction[]
+  payments       Payment[]
+}
+
+model GiftCardTransaction {
+  id         String    @id @default(cuid())
+  giftCardId String
+  giftCard   GiftCard  @relation(fields: [giftCardId], references: [id])
+  /// negative = redeemed, positive = issued/refunded
+  amount     Int
+  type       String
+  bookingId  String?
+  booking    Booking?  @relation(fields: [bookingId], references: [id])
+  orderId    String?
+  createdAt  DateTime  @default(now())
+}
+
+/// Package and membership credits (one row per service entitlement).
+model ClientCredit {
+  id          String        @id @default(cuid())
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  serviceId   String
+  service     Service       @relation(fields: [serviceId], references: [id])
+  packageId   String?
+  package     Package?      @relation(fields: [packageId], references: [id])
+  subscriptionId String?
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+  /// PACKAGE | MEMBERSHIP | GOODWILL
+  source      String
+  total       Int
+  remaining   Int
+  /// Standard value per credit — commission and liability are calculated on this
+  unitValue   Int
+  expiresAt   DateTime
+  createdAt   DateTime      @default(now())
+  items       BookingItem[]
+
+  @@index([clientId, expiresAt])
+}
+
+model MembershipPlan {
+  id                String         @id @default(cuid())
+  name              String
+  slug              String         @unique
+  tagline           String?
+  /// MONTHLY | ANNUAL
+  interval          String         @default("MONTHLY")
+  price             Int
+  /// [{ serviceId, quantity }] credited each billing period
+  includedCredits   Json
+  serviceDiscountPct Int           @default(0)
+  retailDiscountPct Int            @default(0)
+  perks             String[]
+  minTermMonths     Int            @default(3)
+  paystackPlanCode  String?
+  isFeatured        Boolean        @default(false)
+  isActive          Boolean        @default(true)
+  sort              Int            @default(0)
+  subscriptions     Subscription[]
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  PAST_DUE
+  PAUSED
+  CANCELLED
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  clientId             String
+  client               Client             @relation(fields: [clientId], references: [id])
+  planId               String
+  plan                 MembershipPlan     @relation(fields: [planId], references: [id])
+  status               SubscriptionStatus @default(PENDING)
+  startedAt            DateTime?
+  currentPeriodEnd     DateTime?
+  minTermEnd           DateTime?
+  pausedUntil          DateTime?
+  pauseDaysUsedThisYear Int               @default(0)
+  cancelAtPeriodEnd    Boolean            @default(false)
+  cancelledAt          DateTime?
+  failedAttempts       Int                @default(0)
+  nextRetryAt          DateTime?
+  gatewaySubscriptionCode String?
+  gatewayCustomerCode  String?
+  gatewayEmailToken    String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  payments             Payment[]
+  credits              ClientCredit[]
+}
+
+model LoyaltyTransaction {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  points    Int
+  /// EARN | REDEEM | REFERRAL | EXPIRE | ADJUST
+  reason    String
+  reference String?
+  createdAt DateTime @default(now())
+}
+
+/// Store credit: kept deposits (cancellation > 24 h), referral rewards, goodwill.
+model StoreCreditTransaction {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  amount    Int
+  reason    String
+  reference String?
+  createdAt DateTime @default(now())
+}
+
+// ─── Marketing & content ───────────────────────────────────────────────────
+
+model Promotion {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  name           String
+  /// PERCENT | FIXED | FREE_DELIVERY
+  type           String
+  value          Int
+  /// ALL | SERVICES | PRODUCTS
+  appliesTo      String    @default("ALL")
+  minSpend       Int       @default(0)
+  firstVisitOnly Boolean   @default(false)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  usageLimit     Int?
+  usedCount      Int       @default(0)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  orders         Order[]
+  bookings       Booking[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  clientId  String?
+  client    Client?  @relation(fields: [clientId], references: [id])
+  authorName String
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id])
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  orderId   String?
+  rating    Int
+  title     String?
+  comment   String
+  /// Only clients who visited or bought can review
+  verified  Boolean  @default(false)
+  /// PENDING | PUBLISHED | HIDDEN
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+
+  @@index([serviceId, status])
+  @@index([productId, status])
+}
+
+model BlogCategory {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  sort        Int        @default(0)
+  posts       BlogPost[]
+}
+
+enum PostStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+model BlogPost {
+  id              String       @id @default(cuid())
+  title           String
+  slug            String       @unique
+  excerpt         String
+  /// Markdown
+  body            String
+  coverImage      String?
+  coverAlt        String?
+  authorId        String?
+  author          Staff?       @relation(fields: [authorId], references: [id])
+  categoryId      String?
+  category        BlogCategory? @relation(fields: [categoryId], references: [id])
+  seoTitle        String?
+  seoDescription  String?
+  status          PostStatus   @default(DRAFT)
+  publishAt       DateTime?
+  readingMinutes  Int          @default(4)
+  isFeatured      Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  services        Service[]    @relation("PostServices")
+  products        Product[]    @relation("PostProducts")
+
+  @@index([status, publishAt])
+}
+
+/// Editable pages: policies, our story. Body is Markdown.
+model Page {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  summary        String?
+  body           String
+  seoDescription String?
+  updatedAt      DateTime @updatedAt
+}
+
+/// HOME_HERO | ANNOUNCEMENT | HOME_OFFER | POPUP
+model Banner {
+  id        String    @id @default(cuid())
+  placement String
+  title     String
+  subtitle  String?
+  ctaLabel  String?
+  ctaHref   String?
+  image     String?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  sort      Int       @default(0)
+  isActive  Boolean   @default(true)
+}
+
+model Faq {
+  id       String  @id @default(cuid())
+  category String
+  question String
+  answer   String
+  sort     Int     @default(0)
+  isActive Boolean @default(true)
+}
+
+model GalleryImage {
+  id      String @id @default(cuid())
+  src     String
+  alt     String
+  caption String?
+  sort    Int    @default(0)
+}
+
+model Testimonial {
+  id       String  @id @default(cuid())
+  name     String
+  detail   String?
+  quote    String
+  rating   Int     @default(5)
+  sort     Int     @default(0)
+  isActive Boolean @default(true)
+}
+
+model NewsletterSubscriber {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  source    String?
+  consentAt DateTime  @default(now())
+  unsubscribedAt DateTime?
+}
+
+/// Contact form, corporate wellness and group/bridal enquiries.
+model Enquiry {
+  id        String   @id @default(cuid())
+  /// CONTACT | CORPORATE | GROUP | BRIDAL
+  type      String
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  message   String
+  meta      Json?
+  /// NEW | IN_PROGRESS | CLOSED
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+// ─── Messaging & audit ─────────────────────────────────────────────────────
+
+/// Every message sent or scheduled. Rows with status SCHEDULED form the outbox
+/// that /api/cron/dispatch sends when due (reminders, aftercare, gift-card delivery).
+model MessageLog {
+  id           String    @id @default(cuid())
+  clientId     String?
+  client       Client?   @relation(fields: [clientId], references: [id])
+  bookingId    String?
+  booking      Booking?  @relation(fields: [bookingId], references: [id])
+  orderId      String?
+  order        Order?    @relation(fields: [orderId], references: [id])
+  /// WHATSAPP | SMS | EMAIL
+  channel      String
+  template     String
+  to           String
+  subject      String?
+  body         String
+  /// OUTBOUND | INBOUND
+  direction    String    @default("OUTBOUND")
+  /// SCHEDULED | SENT | FAILED | CANCELLED | LOGGED
+  status       String    @default("SCHEDULED")
+  scheduledFor DateTime  @default(now())
+  sentAt       DateTime?
+  providerRef  String?
+  error        String?
+  createdAt    DateTime  @default(now())
+
+  @@index([status, scheduledFor])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  /// STAFF | CLIENT | SYSTEM
+  actorType String
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

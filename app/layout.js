@@ -1,0 +1,39 @@
+import { Cormorant_Garamond, Jost } from "next/font/google";
+import "./globals.css";
+import { SITE_URL } from "@/lib/seo";
+import RevealObserver from "@/components/site/RevealObserver";
+
+const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
+const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-jost", display: "swap" });
+
+export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Rejuvenating Spa Lagos — Massage, Facials & Wellness in Lekki", template: "%s · Rejuvenating Spa" },
+  description:
+    "A calm, premium day spa in Lekki, Lagos. Book massages, facials, body treatments, nails and men's grooming online in under 2 minutes. Gift cards, memberships and skincare delivered across Nigeria.",
+  applicationName: "Rejuvenating Spa",
+  openGraph: { type: "website", locale: "en_NG", siteName: "Rejuvenating Spa" },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport = {
+  themeColor: "#22251e",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en-NG" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Marks JS as running before first paint, so scroll-reveal styles never hide content for no-JS visitors. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
+      <body className="min-h-dvh">
+        {children}
+        <RevealObserver />
+      </body>
+    </html>
+  );
+}
