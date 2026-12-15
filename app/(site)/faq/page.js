@@ -9,7 +9,7 @@ import { JsonLd } from "@/lib/seo";
 export const revalidate = 300;
 export const metadata = {
   title: "Frequently asked questions",
-  description: "Booking, deposits, cancellations, health questions, gift cards, memberships and delivery — answered.",
+  description: "Booking, deposits, cancellations, health questions, gift cards, memberships and delivery, answered.",
   alternates: { canonical: "/faq" },
 };
 
@@ -22,15 +22,15 @@ export default async function FaqPage() {
   return (
     <>
       <PageHero crumbs={[{ name: "FAQ", href: "/faq" }]} eyebrow="Questions" title={<>Good to <em>know</em></>} intro="Everything you might want to ask before your visit. Can't find it? Ask us on WhatsApp." />
-      <section className="container-page grid gap-16 py-20 sm:py-28 lg:grid-cols-12">
-        <nav aria-label="FAQ topics" className="lg:col-span-3">
-          <ul className="space-y-3 lg:sticky lg:top-32">
-            {groups.map((g) => <li key={g.name}><a href={`#${slug(g.name)}`} className="text-[0.72rem] uppercase tracking-[0.2em] text-stone transition hover:text-forest">{g.name}</a></li>)}
+      <section className="container-page grid gap-10 pb-20 sm:py-28 lg:grid-cols-12 lg:gap-16">
+        <nav aria-label="FAQ topics" className="min-w-0 sticky top-[var(--header-h)] z-20 -mx-5 border-b border-ink/10 bg-cream/95 px-5 backdrop-blur lg:static lg:col-span-3 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+          <ul className="no-scrollbar flex gap-7 overflow-x-auto py-4 lg:sticky lg:top-32 lg:block lg:space-y-3 lg:overflow-visible lg:py-0">
+            {groups.map((g) => <li key={g.name} className="shrink-0"><a href={`#${slug(g.name)}`} className="text-[0.72rem] uppercase tracking-[0.2em] text-stone transition hover:text-forest">{g.name}</a></li>)}
           </ul>
         </nav>
-        <div className="space-y-20 lg:col-span-8 lg:col-start-5">
+        <div className="min-w-0 space-y-20 lg:col-span-8 lg:col-start-5">
           {groups.map((g) => (
-            <section key={g.name} id={slug(g.name)} className="scroll-mt-32" aria-labelledby={`h-${slug(g.name)}`}>
+            <section key={g.name} id={slug(g.name)} className="scroll-mt-44 lg:scroll-mt-32" aria-labelledby={`h-${slug(g.name)}`}>
               <h2 id={`h-${slug(g.name)}`} className="display-md text-forest">{g.name}</h2>
               <div className="mt-8 border-t border-ink/15">
                 {g.items.map((f) => (

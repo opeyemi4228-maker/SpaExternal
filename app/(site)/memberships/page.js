@@ -12,7 +12,7 @@ import { JoinButton } from "@/components/account/MembershipControls";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Memberships",
-  description: "A treatment every month, member prices on everything else and priority booking at Rejuvenating Spa, Lekki.",
+  description: "A treatment every month, member prices on everything else and priority booking at ESB Brand's Rejuvenating Spa & Aesthetics, Abuja.",
   alternates: { canonical: "/memberships" },
 };
 
@@ -29,7 +29,7 @@ export default async function MembershipsPage({ searchParams }) {
 
   return (
     <>
-      <PageHero image={IMG.yogaSunset} crumbs={[{ name: "Memberships", href: "/memberships" }]} eyebrow="Memberships" title={<>Make self-care a <em>habit.</em></>} intro="A treatment every month, member prices on everything else, and first pick of weekend appointments." />
+      <PageHero image={IMG.yogaSunset} crumbs={[{ name: "Memberships", href: "/memberships" }]} eyebrow="Memberships" title={<>Make self care a <em>habit.</em></>} intro="A treatment every month, member prices on everything else, and first pick of weekend appointments." />
 
       <section className="container-page py-20 sm:py-28">
         {payment === "failed" && <Notice tone="danger" className="mb-10">Your payment didn’t go through, so nothing was charged. Please try again.</Notice>}

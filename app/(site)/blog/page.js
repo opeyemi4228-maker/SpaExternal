@@ -11,8 +11,8 @@ export async function generateMetadata({ searchParams }) {
   const { category } = await searchParams;
   const cat = (await getBlogCategories()).find((c) => c.slug === category);
   return {
-    title: cat ? `${cat.name} — the journal` : "The journal",
-    description: "Notes on skin, rest and wellbeing from the therapists at Rejuvenating Spa, Lagos.",
+    title: cat ? `${cat.name} | The journal` : "The journal",
+    description: "Notes on skin, rest and wellbeing from the team at ESB Brand, Abuja.",
     alternates: { canonical: cat ? `/blog?category=${cat.slug}` : "/blog" },
   };
 }

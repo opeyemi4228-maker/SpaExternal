@@ -58,7 +58,7 @@ export async function checkoutAction(_prev, formData) {
         phone,
         fulfilment: d.fulfilment,
         zoneId: zone?.id,
-        address: zone ? { line1: d.line1, area: d.area, city: d.city || "Lagos", zone: zone.name } : null,
+        address: zone ? { line1: d.line1, area: d.area, city: d.city || "Abuja", zone: zone.name } : null,
         giftMessage: d.giftMessage,
         notes: d.notes,
         marketingConsent: d.marketingConsent === "on",

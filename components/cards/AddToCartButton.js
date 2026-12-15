@@ -13,7 +13,7 @@ export default function AddToCartButton({ productId, quantity = 1, className = "
       const res = await addProductToCart(productId, quantity);
       setState(res);
       if (res.ok) {
-        window.dispatchEvent(new CustomEvent("cart:added", { detail: res }));
+        window.dispatchEvent(new CustomEvent("cart:added", { detail: { ...res, productId } }));
         setTimeout(() => setState(null), 2200);
       }
     });

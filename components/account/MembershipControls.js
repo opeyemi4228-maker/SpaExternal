@@ -62,7 +62,7 @@ export default function MembershipControls({ status, cancelAtPeriodEnd, pauseDay
         <div>
           <p className="font-display text-2xl text-forest">Resume</p>
           <p className="mt-2 text-sm text-stone">Back early? Resume now and carry on where you left off.</p>
-          <button type="button" disabled={pending} onClick={() => run(resumeMembershipAction, () => "Welcome back — your membership is active.")} className="btn-primary mt-5">Resume membership</button>
+          <button type="button" disabled={pending} onClick={() => run(resumeMembershipAction, () => "Welcome back! Your membership is active.")} className="btn-primary mt-5">Resume membership</button>
         </div>
       )}
       {!cancelAtPeriodEnd && (

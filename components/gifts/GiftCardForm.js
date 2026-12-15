@@ -51,7 +51,7 @@ export default function GiftCardForm({ presets, min, max, today }) {
           </div>
           {custom && (
             <div className="mt-3">
-              <input type="number" inputMode="numeric" min={min} max={max} step={1000} className="field" placeholder={`₦${min.toLocaleString()} – ₦${max.toLocaleString()}`} onChange={(e) => setAmount(Number(e.target.value) || "")} />
+              <input type="number" inputMode="numeric" min={min} max={max} step={1000} className="field" placeholder={`₦${min.toLocaleString()} to ₦${max.toLocaleString()}`} onChange={(e) => setAmount(Number(e.target.value) || "")} />
             </div>
           )}
           <input type="hidden" name="amount" value={amount} />
@@ -96,7 +96,7 @@ export default function GiftCardForm({ presets, min, max, today }) {
 
         <div>
           <label className="field-label" htmlFor="message">Personal message <span className="font-normal text-stone">(optional)</span></label>
-          <textarea id="message" name="message" rows={3} maxLength={300} className="field" placeholder="Happy birthday — you deserve a slow afternoon." />
+          <textarea id="message" name="message" rows={3} maxLength={300} className="field" placeholder="Happy birthday! You deserve a slow afternoon." />
         </div>
 
         <fieldset>
@@ -106,7 +106,7 @@ export default function GiftCardForm({ presets, min, max, today }) {
             <button type="button" onClick={() => setWhen("later")} className={`chip ${when === "later" ? "chip-active" : ""}`}>On a date</button>
           </div>
           {when === "later" && <input type="date" name="deliverOn" min={today} className="field mt-3 max-w-xs" />}
-          <p className="field-hint">Scheduled cards arrive at 8am Lagos time by WhatsApp and/or email.</p>
+          <p className="field-hint">Scheduled cards arrive at 8am Abuja time by WhatsApp and/or email.</p>
           {err("deliverOn") && <p className="field-error">{err("deliverOn")}</p>}
         </fieldset>
 

@@ -6,7 +6,7 @@ import { PageHero } from "@/components/ui";
 export const revalidate = 300;
 export const metadata = {
   title: "Gallery",
-  description: "Inside Rejuvenating Spa, Lekki: treatment rooms, the courtyard, the sauna and more.",
+  description: "Inside ESB Brand, Abuja: treatment rooms, the courtyard, the sauna and more.",
   alternates: { canonical: "/about/gallery" },
 };
 

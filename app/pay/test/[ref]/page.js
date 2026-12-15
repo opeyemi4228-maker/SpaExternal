@@ -38,7 +38,7 @@ export default async function TestCheckout({ params }) {
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center"><Logo /></div>
         <div className="card overflow-hidden">
-          <div className="flex items-center gap-2 bg-amber-100 px-5 py-3 text-sm font-semibold text-amber-900"><FlaskConical className="h-4 w-4" />Test mode — no money will move</div>
+          <div className="flex items-center gap-2 bg-amber-100 px-5 py-3 text-sm font-semibold text-amber-900"><FlaskConical className="h-4 w-4" />Test mode: no money will move</div>
           <div className="p-7">
             <p className="text-sm text-stone">{label}</p>
             <p className="mt-1 font-display text-5xl text-forest">{naira(payment.amount)}</p>

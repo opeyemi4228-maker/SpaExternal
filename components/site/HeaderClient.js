@@ -4,29 +4,25 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingBag, User, X, ArrowUpRight, Phone, CalendarCheck } from "lucide-react";
+import { ShoppingBag, User, X, ArrowUpRight, Phone, CalendarCheck, MessageCircle } from "lucide-react";
 import Logo from "@/components/Logo";
 import { IMG } from "@/lib/images";
 
 const MENU = [
+  { label: "Our branches", href: "/#branches", image: IMG.poolLounge, note: "Spa, Derma, Skincare Kitchen, Institute & Dental" },
   { label: "Treatments", href: "/treatments", image: IMG.oilMassage, note: "Massage, facials, body, nails & grooming" },
-  { label: "Packages", href: "/packages", image: IMG.hotStones2, note: "Half-days, couples & bridal" },
+  { label: "Packages", href: "/packages", image: IMG.hotStones2, note: "Half days, couples & bridal" },
   { label: "Memberships", href: "/memberships", image: IMG.poolLounge, note: "A monthly ritual, member prices" },
   { label: "Gift cards", href: "/gift-cards", image: IMG.bottleTowel, note: "Delivered by WhatsApp or email" },
   { label: "Shop", href: "/shop", image: IMG.apothecary, note: "Skincare & home, delivered" },
   { label: "Journal", href: "/blog", image: IMG.yoga, note: "Notes on skin, rest & wellbeing" },
   { label: "Our story", href: "/about", image: IMG.bath, note: "The people & the place" },
 ];
-const SECONDARY = [
-  ["Contact", "/contact"],
-  ["FAQ", "/faq"],
-  ["Check a gift card", "/gift-cards/balance"],
-  ["Corporate wellness", "/packages/enquire?type=CORPORATE"],
-];
 const INLINE = [
+  ["Branches", "/#branches"],
+  ["Spa", "/spa"],
   ["Treatments", "/treatments"],
   ["Shop", "/shop"],
-  ["Gift cards", "/gift-cards"],
 ];
 
 export default function HeaderClient({ announcement, cartCount, clientName, categories, contact }) {
@@ -75,7 +71,9 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
   }, []);
 
   const isActive = (href) => pathname === href || pathname.startsWith(`${href}/`);
-  const hideMobileBar = pathname.startsWith("/book") || pathname.startsWith("/checkout") || pathname.startsWith("/pay");
+  const treatmentSlug = pathname.match(/^\/treatments\/([^/]+)$/)?.[1];
+  const bookHref = treatmentSlug ? `/book?service=${treatmentSlug}` : "/book";
+  const hideMobileBar = pathname.startsWith("/book") || pathname.startsWith("/checkout") || pathname.startsWith("/pay") || pathname === "/cart" || /^\/shop\/(?!c\/)[^/]+$/.test(pathname);
 
   return (
     <>
@@ -85,8 +83,8 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
 
       {announcement && (
         <div className="relative z-[51] bg-forest-deep text-cream">
-          <div className="container-page flex items-center justify-center gap-4 py-2.5 text-center text-[0.7rem] uppercase tracking-[0.22em]">
-            <span>{announcement.title}</span>
+          <div className="container-page flex items-center justify-center gap-4 py-2.5 text-center text-[0.6rem] uppercase tracking-[0.12em] sm:text-[0.7rem] sm:tracking-[0.22em]">
+            <span className="truncate">{announcement.title}</span>
             {announcement.href && (
               <Link href={announcement.href} className="hidden shrink-0 underline decoration-cream/40 underline-offset-4 hover:decoration-cream sm:inline">
                 {announcement.cta ?? "Learn more"}
@@ -129,7 +127,7 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
           </div>
 
           {/* Centre: logo */}
-          <Link href="/" aria-label="Rejuvenating Spa, home" className="justify-self-center">
+          <Link href="/" aria-label="ESB Brand, home" className="justify-self-center">
             <Logo tone="inherit" />
           </Link>
 
@@ -140,13 +138,13 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
               <span className="hidden 2xl:inline">{clientName ? clientName : "Sign in"}</span>
               <span className="sr-only 2xl:hidden">{clientName ? "My account" : "Sign in"}</span>
             </Link>
-            <Link href="/cart" className={`relative p-2 opacity-90 transition hover:opacity-100 ${bump ? "scale-125" : ""}`} aria-label={`Bag, ${cartCount} item${cartCount === 1 ? "" : "s"}`}>
+            <Link href="/cart" className={`relative p-2 opacity-90 transition hover:opacity-100 ${bump ? "text-clay" : ""}`} aria-label={`Bag, ${cartCount} item${cartCount === 1 ? "" : "s"}`}>
               <ShoppingBag className="h-5 w-5" strokeWidth={1.4} aria-hidden />
               {cartCount > 0 && (
                 <span className="absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-clay px-1 text-[0.6rem] font-medium text-white">{cartCount}</span>
               )}
             </Link>
-            <Link href="/book" className="header-cta btn-primary ml-2 hidden px-6 py-3 sm:inline-flex">Book</Link>
+            <Link href={bookHref} className="header-cta btn-primary ml-2 hidden px-6 py-3 sm:inline-flex">Book</Link>
           </div>
         </div>
       </header>
@@ -159,19 +157,19 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
         aria-label="Site menu"
         aria-hidden={!open}
         inert={!open}
-        className={`fixed inset-0 z-[70] bg-forest-deep text-cream transition-[opacity,visibility] duration-700 ${open ? "visible opacity-100" : "invisible opacity-0"}`}
+        className={`fixed inset-0 z-[70] bg-forest-deep text-cream transition-[opacity,visibility] duration-300 ${open ? "visible opacity-100" : "invisible opacity-0"}`}
       >
         <div className="grid h-full lg:grid-cols-[1fr_38%]">
           <div className="flex h-full flex-col overflow-y-auto">
             <div className="container-page flex h-[var(--header-h)] shrink-0 items-center justify-between lg:max-w-none">
               <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="flex items-center gap-3 py-2 text-[0.7rem] font-medium uppercase tracking-[0.24em]">
-                <X className="h-5 w-5" strokeWidth={1.3} aria-hidden />Close
+                <X className="h-5 w-5" strokeWidth={1.3} aria-hidden /><span className="sr-only sm:not-sr-only">Close</span>
               </button>
-              <Link href="/" aria-label="Rejuvenating Spa, home" className="lg:hidden"><Logo tone="light" /></Link>
-              <Link href="/book" className="btn-light px-6 py-3">Book</Link>
+              <Link href="/" aria-label="ESB Brand, home" className="lg:hidden"><Logo tone="light" /></Link>
+              <Link href="/book" className="btn-light px-4 py-2.5 sm:px-6 sm:py-3">Book</Link>
             </div>
 
-            <div className="container-page flex flex-1 flex-col justify-between gap-12 pb-10 pt-6 lg:max-w-none lg:pl-[8vw]">
+            <div className="container-page flex flex-1 flex-col gap-10 pb-12 pt-6 lg:max-w-none lg:justify-center lg:gap-14 lg:pl-[8vw]">
               <nav aria-label="Main">
                 <ol className="space-y-1">
                   {MENU.map((m, i) => (
@@ -179,12 +177,12 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
                       key={m.href}
                       onMouseEnter={() => setHover(i)}
                       onFocus={() => setHover(i)}
-                      className={`transition-all duration-700 ${open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}
-                      style={{ transitionDelay: open ? `${120 + i * 55}ms` : "0ms" }}
+                      className={`transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+                      style={{ transitionDelay: open ? `${i * 25}ms` : "0ms" }}
                     >
                       <Link href={m.href} className="group flex items-baseline gap-5 py-1.5" aria-current={isActive(m.href) ? "page" : undefined}>
                         <span className="w-6 text-[0.65rem] tabular-nums tracking-[0.2em] text-cream/40">0{i + 1}</span>
-                        <span className={`font-display text-[2.6rem] font-light leading-[1.05] transition-all duration-500 sm:text-6xl ${hover === i ? "translate-x-2 text-cream" : "text-cream/55"} group-hover:italic`}>
+                        <span className={`font-display text-[2.6rem] font-light leading-[1.05] transition-colors duration-200 sm:text-6xl ${hover === i ? "text-cream" : "text-cream/55"} group-hover:italic`}>
                           {m.label}
                         </span>
                       </Link>
@@ -194,7 +192,7 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
               </nav>
 
               {categories.length > 0 && (
-                <div className={`transition-opacity delay-500 duration-700 ${open ? "opacity-100" : "opacity-0"}`}>
+                <div className={`border-t border-cream/15 pt-8 transition-opacity delay-100 duration-300 ${open ? "opacity-100" : "opacity-0"}`}>
                   <p className="eyebrow text-sand">Treatments</p>
                   <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-cream/75">
                     {categories.map((c) => (
@@ -203,25 +201,6 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
                   </ul>
                 </div>
               )}
-
-              <div className={`grid gap-8 border-t border-cream/15 pt-8 text-sm text-cream/75 transition-opacity delay-500 duration-700 sm:grid-cols-3 ${open ? "opacity-100" : "opacity-0"}`}>
-                <div>
-                  <p className="eyebrow-plain text-sand">Visit</p>
-                  <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="mt-3 block hover:text-cream">{contact.address}</a>
-                </div>
-                <div>
-                  <p className="eyebrow-plain text-sand">Talk to us</p>
-                  <a href={`tel:${contact.phone}`} className="mt-3 block hover:text-cream">{contact.phoneDisplay}</a>
-                  <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block hover:text-cream">WhatsApp us</a>
-                </div>
-                <div>
-                  <p className="eyebrow-plain text-sand">More</p>
-                  <ul className="mt-3 space-y-1">
-                    {SECONDARY.map(([l, h]) => <li key={h}><Link href={h} className="hover:text-cream">{l}</Link></li>)}
-                    <li><Link href={clientName ? "/account" : "/login"} className="hover:text-cream">{clientName ? "My account" : "Sign in"}</Link></li>
-                  </ul>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -234,7 +213,7 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
                 alt=""
                 fill
                 sizes="38vw"
-                className={`object-cover transition-all duration-[1400ms] ease-[cubic-bezier(.22,1,.36,1)] ${hover === i ? "scale-100 opacity-100" : "scale-110 opacity-0"}`}
+                className={`object-cover transition-opacity duration-300 ${hover === i ? "opacity-100" : "opacity-0"}`}
               />
             ))}
             <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/70 via-transparent to-transparent" />
@@ -248,11 +227,16 @@ export default function HeaderClient({ announcement, cartCount, clientName, cate
 
       {/* ── Mobile booking bar ── */}
       {!hideMobileBar && (
-        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[auto_1fr] border-t border-ink/10 bg-cream/95 backdrop-blur-lg sm:hidden">
-          <a href={`tel:${contact.phone}`} className="grid w-16 place-items-center border-r border-ink/10 text-forest" aria-label={`Call ${contact.phoneDisplay}`}>
-            <Phone className="h-5 w-5" strokeWidth={1.4} aria-hidden />
+        <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[auto_auto_1fr] border-t border-ink/10 bg-cream/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden">
+          <a href={`tel:${contact.phone}`} className="grid w-14 place-items-center border-r border-ink/10 text-forest" aria-label={`Call ${contact.phoneDisplay}`}>
+            <Phone className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.4} aria-hidden />
           </a>
-          <Link href="/book" className="flex items-center justify-center gap-2.5 bg-forest py-4 text-[0.72rem] font-medium uppercase tracking-[0.22em] text-cream">
+          {contact.whatsappUrl && (
+            <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" className="grid w-14 place-items-center border-r border-ink/10 text-forest" aria-label="Chat with us on WhatsApp">
+              <MessageCircle className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.4} aria-hidden />
+            </a>
+          )}
+          <Link href={bookHref} className="flex items-center justify-center gap-2.5 bg-clay py-4 text-[0.72rem] font-medium uppercase tracking-[0.22em] text-white">
             <CalendarCheck className="h-4 w-4" strokeWidth={1.4} aria-hidden />Book a treatment
           </Link>
         </div>

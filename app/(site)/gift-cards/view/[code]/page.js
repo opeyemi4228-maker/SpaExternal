@@ -18,7 +18,7 @@ export default async function GiftCardView({ params }) {
       <p className="eyebrow">A gift for you</p>
       <h1 className="mt-3 display-lg text-forest">{card.recipientName}, time to unwind</h1>
       <GiftCardVisual design={card.design} amount={card.initialValue} to={card.recipientName} from={card.buyerName} code={card.code} className="mt-10 text-left" />
-      {card.message && <blockquote className="mx-auto mt-8 max-w-lg font-display text-2xl italic text-ink/80">“{card.message}”<span className="mt-2 block font-sans text-sm not-italic text-stone">— {card.buyerName}</span></blockquote>}
+      {card.message && <blockquote className="mx-auto mt-8 max-w-lg font-display text-2xl italic text-ink/80">“{card.message}”<span className="mt-2 block font-sans text-sm not-italic text-stone">From {card.buyerName}</span></blockquote>}
       <div className="card mt-10 grid gap-4 p-6 sm:grid-cols-2 sm:text-left">
         <div><p className="text-sm text-stone">Balance</p><p className="font-display text-4xl text-forest">₦{(expired ? 0 : card.balance).toLocaleString("en-NG")}</p></div>
         <div><p className="text-sm text-stone">{expired ? "Expired" : "Valid until"}</p><p className="text-lg font-semibold">{fmtDateLong(card.expiresAt)}</p></div>

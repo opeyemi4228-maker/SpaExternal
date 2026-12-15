@@ -12,7 +12,7 @@ export default function EnquiryForm({ type = "CONTACT", showGroup = false, showC
     return (
       <div className="card p-8 text-center" role="status">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><Check className="h-7 w-7" /></span>
-        <h3 className="mt-4 text-3xl text-forest">Thank you — message received</h3>
+        <h3 className="mt-4 text-3xl text-forest">Thank you, message received</h3>
         <p className="mt-2 text-stone">We reply within one working day, usually much sooner. For anything urgent, WhatsApp us.</p>
       </div>
     );

@@ -47,12 +47,12 @@ export default async function ManageBookingPage({ params, searchParams }) {
       )}
       {b.status === "PENDING_PAYMENT" && (
         <Notice tone="warn" title="We're waiting for your payment" className="mb-6">
-          Your slot is held until {fmtTime(b.holdExpiresAt)}. If you’ve paid, this page will update in a moment — refresh to check.
+          Your slot is held until {fmtTime(b.holdExpiresAt)}. If you’ve paid, this page will update in a moment. Refresh to check.
         </Notice>
       )}
       {b.cancelReason === "SLOT_LOST_AFTER_HOLD" && (
         <Notice tone="danger" title="This booking couldn't be confirmed" className="mb-6">
-          Your payment arrived after the slot was released and someone else booked it. You will not lose your money — our team will call you to rebook or refund in full.
+          Your payment arrived after the slot was released and someone else booked it. You will not lose your money. Our team will call you to rebook or refund in full.
         </Notice>
       )}
 
@@ -68,7 +68,7 @@ export default async function ManageBookingPage({ params, searchParams }) {
             </div>
             <h2 className="mt-3 text-4xl text-forest">{b.type === "EXPERIENCE" ? [...new Set(b.items.map((i) => i.service.name))].join(" + ") : first.service.name}</h2>
             <dl className="mt-6 grid gap-4 text-[15px] sm:grid-cols-2">
-              <div className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><dt className="sr-only">When</dt><dd className="font-medium">{fmtDateLong(b.start)}</dd><dd className="text-stone">{fmtTime(b.start)} – {fmtTime(b.end)} · {fmtDuration((b.end - b.start) / 60000)}</dd></div></div>
+              <div className="flex gap-3"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><dt className="sr-only">When</dt><dd className="font-medium">{fmtDateLong(b.start)}</dd><dd className="text-stone">{fmtTime(b.start)} to {fmtTime(b.end)} · {fmtDuration((b.end - b.start) / 60000)}</dd></div></div>
               <div className="flex gap-3"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><dt className="sr-only">Where</dt><dd className="font-medium">{b.branch.name}</dd><dd className="text-stone">{b.branch.address}</dd></div></div>
               <div className="flex gap-3"><User className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><dt className="sr-only">Therapist</dt><dd className="font-medium">{[...new Set(b.items.map((i) => i.staff.firstName))].join(" & ")}</dd><dd className="text-stone">{multiGuest ? `${Math.max(...b.items.map((i) => i.guestIndex)) + 1} guests` : "Your therapist"}</dd></div></div>
               <div className="flex gap-3"><Receipt className="mt-0.5 h-5 w-5 shrink-0 text-sage-dark" /><div><dt className="sr-only">Payment</dt><dd className="font-medium">{naira(paid)} paid</dd><dd className="text-stone">{balance > 0 ? `${naira(balance)} to pay at the spa` : "Fully paid"}</dd></div></div>
@@ -85,7 +85,7 @@ export default async function ManageBookingPage({ params, searchParams }) {
 
       {["BOOKED", "CONFIRMED"].includes(b.status) && !isPast && !intake && (
         <Link href={`/booking/${token}/health`} className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-clay/30 bg-clay-light/50 p-5 transition hover:bg-clay-light">
-          <span className="flex items-center gap-3"><HeartPulse className="h-6 w-6 text-clay" /><span><span className="block font-semibold">Complete your health form</span><span className="text-sm text-stone">2 minutes — helps your therapist keep you safe.</span></span></span>
+          <span className="flex items-center gap-3"><HeartPulse className="h-6 w-6 text-clay" /><span><span className="block font-semibold">Complete your health form</span><span className="text-sm text-stone">2 minutes, helps your therapist keep you safe.</span></span></span>
           <span className="btn-accent btn-sm">Start</span>
         </Link>
       )}
@@ -109,7 +109,7 @@ export default async function ManageBookingPage({ params, searchParams }) {
 
       <div className="mt-10 grid gap-4 text-sm text-stone sm:grid-cols-3">
         <p><strong className="block text-ink">Arrive 15 minutes early</strong>To check in, change and unwind.</p>
-        <p><strong className="block text-ink">What to bring</strong>Nothing — robes, slippers and towels are provided.</p>
+        <p><strong className="block text-ink">What to bring</strong>Nothing. Robes, slippers and towels are provided.</p>
         <p><strong className="block text-ink">Need help?</strong><Link href="/contact" className="link">Contact us</Link> or reply to your WhatsApp confirmation.</p>
       </div>
     </div>

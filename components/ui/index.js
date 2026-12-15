@@ -45,7 +45,7 @@ export function Breadcrumbs({ items, tone = "dark" }) {
       <nav aria-label="Breadcrumb" className={`text-[0.66rem] uppercase tracking-[0.2em] ${tone === "light" ? "text-cream/70" : "text-stone"}`}>
         <ol className="flex flex-wrap items-center gap-1.5">
           {all.map((it, i) => (
-            <li key={it.href ?? it.name} className="flex items-center gap-1.5">
+            <li key={it.href ?? it.name} className={`items-center gap-1.5 ${i === all.length - 1 && all.length > 2 ? "hidden sm:flex" : "flex"}`}>
               {i > 0 && <ChevronRight className="h-3 w-3 opacity-60" aria-hidden />}
               {i < all.length - 1 ? (
                 <Link href={it.href} className="hover:underline">{it.name}</Link>
@@ -71,11 +71,12 @@ export function PageHero({ eyebrow, title, intro, image, crumbs = [], children }
       <section data-hero className="relative isolate overflow-hidden bg-forest-deep text-cream">
         <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 animate-ken-burns object-cover opacity-60" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep via-forest-deep/35 to-forest-deep/50" />
-        <div className="container-page flex min-h-[min(78svh,760px)] flex-col justify-end pb-16 pt-16 sm:pb-24">
+        {/* Compact: a banner, not a second home page — the content starts near the fold. */}
+        <div className="container-page flex min-h-[clamp(18rem,40svh,26rem)] flex-col justify-end pb-10 pt-10 sm:pb-14">
           {crumbs.length > 0 && <div className="animate-fade-in"><Breadcrumbs items={crumbs} tone="light" /></div>}
-          {eyebrow && <p className="eyebrow mt-10 animate-fade-up text-sand">{eyebrow}</p>}
-          <h1 className="display-lg mt-5 max-w-4xl animate-fade-up [animation-delay:120ms]">{title}</h1>
-          {intro && <p className="mt-7 max-w-xl animate-fade-up text-lg leading-relaxed text-cream/80 [animation-delay:240ms]">{intro}</p>}
+          {eyebrow && <p className="eyebrow mt-7 animate-fade-up text-sand">{eyebrow}</p>}
+          <h1 className="display-lg mt-4 max-w-4xl animate-fade-up [animation-delay:120ms]">{title}</h1>
+          {intro && <p className="mt-5 max-w-xl animate-fade-up text-base leading-relaxed text-cream/80 [animation-delay:240ms] sm:text-lg">{intro}</p>}
           {children}
         </div>
       </section>

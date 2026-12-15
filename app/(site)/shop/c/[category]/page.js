@@ -6,7 +6,7 @@ import ShopListing from "@/components/shop/ShopListing";
 export async function generateMetadata({ params }) {
   const { category } = await params;
   const c = await db.productCategory.findUnique({ where: { slug: category } });
-  return c ? { title: `${c.name} — Shop`, description: c.description, alternates: { canonical: `/shop/c/${c.slug}` } } : {};
+  return c ? { title: `${c.name} | Shop`, description: c.description, alternates: { canonical: `/shop/c/${c.slug}` } } : {};
 }
 
 export default async function CategoryPage({ params, searchParams }) {

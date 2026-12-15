@@ -15,14 +15,14 @@ export default function GiftCardVisual({ design = "sage", amount, to, from, code
       <div className="flex h-full flex-col justify-between">
         <div className="flex items-start justify-between">
           <div>
-            <p className="font-display text-2xl leading-none sm:text-3xl">Rejuvenating</p>
-            <p className="mt-1 text-[0.62rem] uppercase tracking-[0.3em] opacity-80">Spa · Lagos · Gift card</p>
+            <p className="font-display text-2xl leading-none tracking-[0.12em] sm:text-3xl">ESB Brand</p>
+            <p className="mt-1 text-[0.62rem] uppercase tracking-[0.3em] opacity-80">ESB Brand · Abuja · Gift card</p>
           </div>
           <LotusMark className="h-8 w-8" />
         </div>
         <div>
           {to && <p className="text-sm opacity-85">For {to}{from ? ` · from ${from}` : ""}</p>}
-          <p className="font-display text-5xl sm:text-6xl">{amount ? `₦${Number(amount).toLocaleString("en-NG")}` : "₦—"}</p>
+          <p className="font-display text-5xl sm:text-6xl">{amount ? `₦${Number(amount).toLocaleString("en-NG")}` : "₦0"}</p>
           {code && <p className="mt-2 font-mono text-sm tracking-[0.2em] opacity-90">{code}</p>}
         </div>
       </div>

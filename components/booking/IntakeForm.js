@@ -15,7 +15,7 @@ export default function IntakeForm({ conditions, onSubmit, defaults = {}, submit
   if (result?.ok) {
     return (
       <div className="rounded-2xl bg-emerald-50 p-6 text-success" role="status">
-        <p className="flex items-center gap-2 font-semibold"><Check className="h-5 w-5" />Thank you — your health form is saved.</p>
+        <p className="flex items-center gap-2 font-semibold"><Check className="h-5 w-5" />Thank you, your health form is saved.</p>
         {result.flagged && <p className="mt-2 text-sm">Based on your answers, your therapist will review your treatment and may contact you before your visit.</p>}
       </div>
     );

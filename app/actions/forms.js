@@ -28,7 +28,7 @@ export async function subscribeNewsletter(_prev, formData) {
 }
 
 const enquirySchema = z.object({
-  type: z.enum(["CONTACT", "CORPORATE", "GROUP", "BRIDAL"]),
+  type: z.enum(["CONTACT", "CORPORATE", "GROUP", "BRIDAL", "DERMA", "SKINCARE", "INSTITUTE", "DENTAL"]),
   name: z.string().trim().min(2, "Please tell us your name").max(100),
   email: z.string().trim().email("Please enter a valid email"),
   phone: z.string().trim().optional().or(z.literal("")),
@@ -39,7 +39,7 @@ const enquirySchema = z.object({
 });
 
 export async function submitEnquiry(_prev, formData) {
-  if (await limited("enquiry", 5)) return { ok: false, error: "Too many messages — please try again shortly." };
+  if (await limited("enquiry", 5)) return { ok: false, error: "Too many messages. Please try again shortly." };
   if (formData.get("website")) return { ok: true }; // honeypot
   const parsed = enquirySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, errors: z.flattenError(parsed.error).fieldErrors };

@@ -16,8 +16,8 @@ export default function Logo({ tone = "dark", className = "", stacked = false })
     return (
       <span className={`inline-flex flex-col items-center ${color} ${className}`}>
         <LotusMark className="h-10 w-10" />
-        <span className="mt-2 font-display text-[1.9rem] font-light leading-none tracking-[0.02em]">Rejuvenating</span>
-        <span className="mt-1.5 text-[0.58rem] font-medium uppercase tracking-[0.55em]">Spa · Lagos</span>
+        <span className="mt-2 font-display text-[2.1rem] font-normal leading-none tracking-[0.12em]">ESB</span>
+        <span className="mt-1.5 text-[0.58rem] font-medium uppercase tracking-[0.55em]">Brand · Abuja</span>
       </span>
     );
   }
@@ -25,8 +25,8 @@ export default function Logo({ tone = "dark", className = "", stacked = false })
     <span className={`inline-flex items-center gap-3 ${color} ${className}`}>
       <LotusMark className="h-8 w-8 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.6rem] font-light tracking-[0.01em]">Rejuvenating</span>
-        <span className="mt-1 text-[0.55rem] font-medium uppercase tracking-[0.5em] opacity-80">Spa · Lagos</span>
+        <span className="font-display text-[1.75rem] font-normal tracking-[0.12em]">ESB</span>
+        <span className="mt-1 text-[0.55rem] font-medium uppercase tracking-[0.5em] opacity-80">Brand · Abuja</span>
       </span>
     </span>
   );

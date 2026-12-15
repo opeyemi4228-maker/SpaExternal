@@ -11,7 +11,7 @@ import { shortName } from "@/lib/phone";
 
 async function guard(token) {
   const ip = (await clientIp()) ?? "local";
-  if (!rateLimit(`manage:${ip}`, 30, 10 * 60_000).ok) throw new BookingError("RATE", "Too many requests — please wait a moment.");
+  if (!rateLimit(`manage:${ip}`, 30, 10 * 60_000).ok) throw new BookingError("RATE", "Too many requests. Please wait a moment.");
   const b = await getManagedBooking(token);
   if (!b) throw new BookingError("NOT_FOUND", "Booking not found.");
   return b;
@@ -67,7 +67,7 @@ export async function reviewAction(token, { rating, title, comment }) {
     if (b.status !== "COMPLETED" && !(b.end < new Date() && ["BOOKED", "CONFIRMED", "CHECKED_IN"].includes(b.status))) {
       return { ok: false, error: "You can review after your visit." };
     }
-    if (b.reviews.length) return { ok: false, error: "You've already reviewed this visit — thank you!" };
+    if (b.reviews.length) return { ok: false, error: "You've already reviewed this visit. Thank you!" };
     const r = Math.max(1, Math.min(5, Number(rating) || 0));
     if (!comment || String(comment).trim().length < 5) return { ok: false, error: "Tell us a little about your visit." };
     await db.review.create({

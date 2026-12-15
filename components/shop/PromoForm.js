@@ -12,7 +12,7 @@ export default function PromoForm({ current }) {
     <form onSubmit={(e) => { e.preventDefault(); start(async () => { const r = await applyPromoCode(code); setError(r.ok ? null : r.error); }); }}>
       <label htmlFor="promo" className="field-label text-xs">Promo code</label>
       <div className="flex gap-2">
-        <input id="promo" value={code} onChange={(e) => setCode(e.target.value)} className="field py-2 uppercase" placeholder="e.g. GLOW5K" />
+        <input id="promo" value={code} onChange={(e) => setCode(e.target.value)} className="field py-2 uppercase" placeholder="For example GLOW5K" />
         {current ? (
           <button type="button" onClick={() => start(async () => { await applyPromoCode(""); setCode(""); })} className="btn-outline btn-sm shrink-0">Remove</button>
         ) : (

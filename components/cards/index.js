@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Clock, Sparkles } from "lucide-react";
+import { ArrowUpRight, Clock, Sparkles, Star } from "lucide-react";
 import { Badge, Price } from "@/components/ui";
 import { fmtDuration, fmtDateShort } from "@/lib/time";
 import { fromPrice } from "@/lib/pricing";
@@ -24,6 +24,50 @@ export function ServiceCard({ service, priority = false }) {
         <div className="mt-auto flex items-center justify-between border-t border-ink/10 pt-4 text-sm">
           <span className="inline-flex items-center gap-1.5 text-stone"><Clock className="h-3.5 w-3.5" strokeWidth={1.4} aria-hidden />{fmtDuration(service.durationMin)}</span>
           <Price amount={fromPrice(service)} from={Array.isArray(service.priceRules) && service.priceRules.length > 0} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * A treatment card built to convert: real rating and real popularity on the
+ * photo, price and time up front, and a one-tap Book next to Details.
+ */
+export function ServiceSellCard({ service, stats, flag, priority = false }) {
+  const rated = stats?.reviews >= 3;
+  const booked = stats?.booked30 >= 5 ? stats.booked30 : null;
+  const hasRules = Array.isArray(service.priceRules) && service.priceRules.length > 0;
+  return (
+    <article className="group relative flex h-full flex-col bg-paper ring-1 ring-ink/[0.06] transition duration-500 hover:shadow-lift">
+      <div className="zoom-frame relative aspect-[4/5] overflow-hidden bg-linen">
+        {service.images?.[0] && (
+          <Image src={service.images[0]} alt="" fill priority={priority} sizes="(min-width:1024px) 25vw, (min-width:640px) 45vw, 85vw" className="object-cover" />
+        )}
+        <div className="absolute inset-x-0 top-0 flex flex-wrap gap-1.5 p-3">
+          {flag && <span className="bg-clay px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-[0.18em] text-white">{flag}</span>}
+          {booked && <span className="bg-paper/95 px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-[0.18em] text-ink backdrop-blur">Booked {booked}× this month</span>}
+        </div>
+        {rated && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-ink/70 px-2.5 py-1 text-xs text-white backdrop-blur">
+            <Star className="h-3 w-3 fill-[#e2b66b] text-[#e2b66b]" aria-hidden />{stats.rating.toFixed(1)}<span className="text-white/70">({stats.reviews})</span>
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        {service.category && <p className="eyebrow-plain text-[0.62rem]">{service.category.name}</p>}
+        <h3 className="mt-2 text-[1.6rem] leading-[1.1] text-ink">
+          <Link href={`/treatments/${service.slug}`} className="after:absolute after:inset-0">{service.name}</Link>
+        </h3>
+        {service.tagline && <p className="mt-2 line-clamp-2 text-[14px] leading-snug text-stone">{service.tagline}</p>}
+        <div className="mt-auto pt-5">
+          <div className="flex items-baseline justify-between gap-3 border-t border-ink/10 pt-4 text-sm">
+            <span className="inline-flex items-center gap-1.5 text-stone"><Clock className="h-3.5 w-3.5" strokeWidth={1.4} aria-hidden />{fmtDuration(service.durationMin)}</span>
+            <Price amount={fromPrice(service)} from={hasRules} className="text-[15px]" />
+          </div>
+          {service.onlineBookable !== false && (
+            <Link href={`/book?service=${service.slug}`} className="btn-primary btn-sm relative z-10 mt-4 w-full">Book now</Link>
+          )}
         </div>
       </div>
     </article>
@@ -77,7 +121,7 @@ export function ProductCard({ product, priority = false }) {
         )}
       </div>
       <div className="mt-5 flex flex-1 flex-col">
-        <p className="eyebrow-plain text-stone">{product.brand}</p>
+        <p className="eyebrow-plain hidden truncate text-stone sm:block">{product.brand}</p>
         <h3 className="mt-2 text-[1.45rem] font-light leading-[1.15] text-forest">
           <Link href={`/shop/${product.slug}`} className="after:absolute after:inset-0">{product.name}</Link>
         </h3>

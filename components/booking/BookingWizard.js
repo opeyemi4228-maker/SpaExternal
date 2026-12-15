@@ -43,7 +43,7 @@ function initialState(initial, data) {
     staffId: initial.staff,
     gender: null,
     date: initial.date,
-    start: null,
+    start: !isPkg && initial.service ? initial.start ?? null : null,
     details: { firstName: "", lastName: "", phone: "", email: "", notes: "", forSomeoneElse: false, recipientName: "", guestNames: [] },
     intakeMode: null,
     intake: EMPTY_INTAKE,
@@ -58,7 +58,7 @@ function initialState(initial, data) {
 
 export default function BookingWizard({ data, client, initial }) {
   const [s, setS] = useState(() => initialState(initial, data));
-  const [step, setStep] = useState(() => (initial.service || initial.package ? 1 : 0));
+  const [step, setStep] = useState(() => (initial.service && initial.start ? 3 : initial.service || initial.package ? 1 : 0));
   const [hydrated, setHydrated] = useState(false);
   const topRef = useRef(null);
   const set = useCallback((patch) => setS((prev) => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) })), []);
@@ -139,10 +139,10 @@ export default function BookingWizard({ data, client, initial }) {
 
   return (
     <div ref={topRef} className="scroll-mt-24">
-      <div className="border-b border-ink/5 bg-linen/60">
-        <div className="container-page py-8">
+      <div className="border-b border-ink/10">
+        <div className="container-page pb-8 pt-10 sm:pt-14">
           <p className="eyebrow">Book online</p>
-          <h1 className="mt-2 text-4xl text-forest sm:text-5xl">Book your treatment</h1>
+          <h1 className="display-md mt-5 text-forest">Book your <em>time</em></h1>
           <Progress step={step} onJump={(n) => n < step && goto(n)} />
         </div>
       </div>
@@ -191,27 +191,32 @@ export default function BookingWizard({ data, client, initial }) {
 
 function Progress({ step, onJump }) {
   return (
-    <ol className="mt-7 flex gap-2" aria-label="Booking progress">
+    <>
+    <p className="mt-8 text-[0.66rem] uppercase tracking-[0.22em] text-stone sm:hidden" aria-hidden>
+      <span className="text-ink">{String(step + 1).padStart(2, "0")}</span> / {String(STEPS.length).padStart(2, "0")} · {STEPS[step]}
+    </p>
+    <ol className="mt-3 flex gap-1.5 sm:mt-9 sm:gap-3" aria-label="Booking progress">
       {STEPS.map((label, i) => (
         <li key={label} className="flex-1">
           <button type="button" onClick={() => onJump(i)} disabled={i >= step} className="group w-full text-left disabled:cursor-default" aria-current={i === step ? "step" : undefined}>
-            <span className={`block h-1 rounded-full transition-colors ${i <= step ? "bg-forest" : "bg-ink/10"}`} />
-            <span className={`mt-2 hidden text-xs font-medium sm:block ${i === step ? "text-forest" : i < step ? "text-stone group-hover:text-forest" : "text-stone/60"}`}>
-              {i < step && <Check className="mr-1 inline h-3 w-3" aria-hidden />}{label}
+            <span className={`block h-px transition-colors duration-500 ${i <= step ? "bg-ink" : "bg-ink/15"}`} />
+            <span className={`mt-3 hidden items-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] sm:flex ${i === step ? "text-ink" : i < step ? "text-stone group-hover:text-ink" : "text-stone/50"}`}>
+              <span className="font-display text-sm normal-case italic tracking-normal">{i < step ? <Check className="h-3 w-3" aria-hidden /> : String(i + 1).padStart(2, "0")}</span>{label}
             </span>
           </button>
         </li>
       ))}
       <li className="sr-only">Step {step + 1} of {STEPS.length}: {STEPS[step]}</li>
     </ol>
+    </>
   );
 }
 
 function StepTitle({ title, children }) {
   return (
-    <div className="mb-7">
-      <h2 className="text-3xl text-forest sm:text-4xl">{title}</h2>
-      {children && <p className="mt-2 text-stone">{children}</p>}
+    <div className="mb-8">
+      <h2 className="font-display text-[2rem] font-light leading-tight text-forest sm:text-[2.6rem]">{title}</h2>
+      {children && <p className="mt-3 max-w-xl text-[15px] text-stone">{children}</p>}
     </div>
   );
 }
@@ -317,22 +322,20 @@ function StepTreatment({ data, s, set, client, onPicked }) {
 
 function OptionCard({ active, image, title, meta, sub, price, badge, onClick }) {
   return (
-    <button type="button" role="radio" aria-checked={active} onClick={onClick} className={`group flex w-full items-center gap-4 rounded-2xl border bg-paper p-3 pr-5 text-left transition ${active ? "border-forest ring-2 ring-forest/15" : "border-ink/10 hover:border-forest/40"}`}>
-      <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-linen sm:h-24 sm:w-28">
-        {image && <Image src={image} alt="" fill sizes="112px" className="object-cover" />}
+    <button type="button" role="radio" aria-checked={active} onClick={onClick} className={`group relative flex w-full items-stretch gap-4 border bg-paper p-3 text-left transition duration-300 sm:gap-6 sm:p-4 ${active ? "border-forest shadow-[inset_0_0_0_1px_var(--color-forest)]" : "border-ink/10 hover:border-ink/30"}`}>
+      <span className="relative aspect-square w-[5.5rem] shrink-0 overflow-hidden bg-linen sm:aspect-[4/3] sm:w-32">
+        {image && <Image src={image} alt="" fill sizes="128px" className="object-cover transition duration-700 group-hover:scale-105" />}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-display text-[1.45rem] leading-tight text-forest">{title}</span>
-        {sub && <span className="mt-0.5 line-clamp-1 block text-sm text-stone">{sub}</span>}
-        <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-stone">
-          <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden />{meta}</span>
-          {badge && <span className="rounded-full bg-clay-light px-2 py-0.5 font-semibold text-clay">{badge}</span>}
+      <span className="flex min-w-0 flex-1 flex-col justify-center pr-7">
+        <span className="block font-display text-[1.35rem] leading-tight text-ink sm:text-[1.6rem]">{title}</span>
+        {sub && <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-stone sm:line-clamp-1 sm:text-sm">{sub}</span>}
+        <span className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-stone">
+          <span className="text-[13px] font-medium tabular-nums text-ink">{price}</span>
+          <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" strokeWidth={1.4} aria-hidden />{meta}</span>
+          {badge && <span className="bg-clay-light px-2 py-0.5 font-medium text-clay">{badge}</span>}
         </span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-2">
-        <span className="text-sm font-semibold">{price}</span>
-        <span className={`grid h-6 w-6 place-items-center rounded-full border transition ${active ? "border-forest bg-forest text-cream" : "border-ink/20"}`}>{active && <Check className="h-3.5 w-3.5" aria-hidden />}</span>
-      </span>
+      <span className={`absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full border transition sm:right-4 sm:top-4 ${active ? "border-forest bg-forest text-cream" : "border-ink/20 group-hover:border-ink/40"}`}>{active && <Check className="h-3 w-3" aria-hidden />}</span>
     </button>
   );
 }
@@ -346,7 +349,7 @@ function StepTherapist({ s, set, qualified, guests }) {
         {guests > 1 ? "Each guest has their own therapist. Your choice applies to you; we'll match the others." : "Every therapist is trained and certified for this treatment."}
       </StepTitle>
       <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Therapist">
-        <TherapistOption active={!s.staffId && !s.gender} onClick={() => set({ staffId: null, gender: null, start: null })} title="No preference" sub="The first available specialist — the most times to choose from." icon={<Sparkles className="h-6 w-6" aria-hidden />} />
+        <TherapistOption active={!s.staffId && !s.gender} onClick={() => set({ staffId: null, gender: null, start: null })} title="No preference" sub="The first available specialist, with the most times to choose from." icon={<Sparkles className="h-6 w-6" aria-hidden />} />
         <TherapistOption active={!s.staffId && s.gender === "F"} onClick={() => set({ staffId: null, gender: "F", start: null })} title="A female therapist" sub="Any available female specialist." icon={<User className="h-6 w-6" aria-hidden />} />
         <TherapistOption active={!s.staffId && s.gender === "M"} onClick={() => set({ staffId: null, gender: "M", start: null })} title="A male therapist" sub="Any available male specialist." icon={<User className="h-6 w-6" aria-hidden />} />
         {qualified.map((t) => (
@@ -431,7 +434,7 @@ function StepTime({ s, set, planQuery, data, service }) {
 
   return (
     <section aria-labelledby="time-step">
-      <StepTitle title={<span id="time-step">Pick a date and time</span>}>Live availability — what you see is free right now. We’ll hold your slot for {data.rules.holdMinutes} minutes while you pay.</StepTitle>
+      <StepTitle title={<span id="time-step">Pick a date and time</span>}>Live availability: what you see is free right now. We’ll hold your slot for {data.rules.holdMinutes} minutes while you pay.</StepTitle>
       {error && <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-danger" role="alert">{error}</p>}
 
       <div className="flex items-center gap-2">
@@ -514,7 +517,7 @@ function Waitlist({ date, service }) {
   return (
     <div className="mt-4 rounded-2xl border border-ink/10 bg-paper p-6">
       <p className="font-semibold">This day is fully booked.</p>
-      <p className="mt-1 text-sm text-stone">Try another date — or join the waitlist and we’ll WhatsApp you if a slot opens. First to book gets it.</p>
+      <p className="mt-1 text-sm text-stone">Try another date, or join the waitlist and we’ll WhatsApp you if a slot opens. First to book gets it.</p>
       {state?.ok ? (
         <p className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-success"><Check className="h-4 w-4" />You’re on the waitlist.</p>
       ) : (
@@ -552,7 +555,7 @@ function StepDetails({ s, set, client, guests }) {
       ) : (
         <>
           <p className="mb-5 rounded-xl bg-mist/60 px-4 py-3 text-sm text-forest">
-            Been here before? <Link href="/login?next=/book" className="font-semibold underline underline-offset-4">Sign in with a one-time code</Link> to use your credits and skip the health form.
+            Been here before? <Link href="/login?next=/book" className="font-semibold underline underline-offset-4">Sign in with a one time code</Link> to use your credits and skip the health form.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="First name" id="fn"><input id="fn" className="field" autoComplete="given-name" value={d.firstName} onChange={(e) => upd({ firstName: e.target.value })} required /></Field>
@@ -566,7 +569,7 @@ function StepDetails({ s, set, client, guests }) {
       <div className="mt-6 space-y-4">
         <label className="flex cursor-pointer items-start gap-3 text-sm">
           <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2f4a3f]" checked={d.forSomeoneElse} onChange={(e) => upd({ forSomeoneElse: e.target.checked })} />
-          <span><span className="font-medium">I’m booking for someone else</span><span className="block text-stone">A treat for a friend — they’ll be the one on the table.</span></span>
+          <span><span className="font-medium">I’m booking for someone else</span><span className="block text-stone">A treat for a friend. They’ll be the one on the table.</span></span>
         </label>
         {d.forSomeoneElse && (
           <Field label="Guest's full name" id="rn"><input id="rn" className="field" value={d.recipientName} onChange={(e) => upd({ recipientName: e.target.value })} /></Field>
@@ -580,7 +583,7 @@ function StepDetails({ s, set, client, guests }) {
             ))}
           </div>
         )}
-        <Field label="Anything we should know?" id="nt" hint="Optional — e.g. celebrating a birthday, a preferred room temperature.">
+        <Field label="Anything we should know?" id="nt" hint="Optional, for example a birthday or a preferred room temperature.">
           <textarea id="nt" rows={3} className="field" value={d.notes} maxLength={1000} onChange={(e) => upd({ notes: e.target.value })} />
         </Field>
       </div>
@@ -664,7 +667,7 @@ function StepHealth({ s, set, client, conditions, conflicts, isMassage }) {
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
           <div>
             <p className="font-semibold">This treatment may not be suitable for you</p>
-            <p className="mt-1">Based on your health form, your therapist may need to adapt or change this treatment. You can still book — we’ll contact you before your visit — or <Link href="/contact" className="underline">ask us for a recommendation</Link>.</p>
+            <p className="mt-1">Based on your health form, your therapist may need to adapt or change this treatment. You can still book and we’ll contact you before your visit, or <Link href="/contact" className="underline">ask us for a recommendation</Link>.</p>
           </div>
         </div>
       )}
@@ -767,7 +770,7 @@ function StepPayment({ s, set, client, planQuery, rules, onSlotLost }) {
 
   return (
     <section aria-labelledby="p-step">
-      <StepTitle title={<span id="p-step">Review & pay</span>}>Secure your booking with a deposit — pay the balance at the spa.</StepTitle>
+      <StepTitle title={<span id="p-step">Review & pay</span>}>Secure your booking with a deposit and pay the balance at the spa.</StepTitle>
       {loading && !q ? (
         <div className="h-64 animate-pulse rounded-2xl bg-linen" />
       ) : q ? (

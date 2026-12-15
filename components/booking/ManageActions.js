@@ -24,7 +24,7 @@ export default function ManageActions({ token, policy, depositPaid, startIso }) 
       {result && !result.ok && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-danger" role="alert">{result.error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {policy.canConfirm && (
-          <button type="button" disabled={pending} onClick={() => start(async () => { await confirmAction(token); setResult({ ok: true, message: "Thank you — see you soon!" }); router.refresh(); })} className="btn-primary btn-sm"><ThumbsUp className="h-4 w-4" />I’ll be there</button>
+          <button type="button" disabled={pending} onClick={() => start(async () => { await confirmAction(token); setResult({ ok: true, message: "Thank you, see you soon!" }); router.refresh(); })} className="btn-primary btn-sm"><ThumbsUp className="h-4 w-4" />I’ll be there</button>
         )}
         {policy.canReschedule && <button type="button" onClick={() => setMode(mode === "move" ? null : "move")} className="btn-outline btn-sm"><CalendarClock className="h-4 w-4" />Reschedule</button>}
         {policy.canCancel && <button type="button" onClick={() => setMode(mode === "cancel" ? null : "cancel")} className="btn-ghost btn-sm text-danger"><X className="h-4 w-4" />Cancel booking</button>}
@@ -77,7 +77,7 @@ function Reschedule({ token, startIso, onDone }) {
         <input id="rs-date" type="date" min={today} max={addDays(today, 90)} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="field w-auto py-2" />
       </div>
       <div className="mt-4">
-        {slots === null ? <Loader2 className="h-5 w-5 animate-spin text-stone" /> : slots.length === 0 ? <p className="text-sm text-stone">No times available that day — try another date.</p> : (
+        {slots === null ? <Loader2 className="h-5 w-5 animate-spin text-stone" /> : slots.length === 0 ? <p className="text-sm text-stone">No times available that day. Try another date.</p> : (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {slots.map((s) => (
               <button key={s} type="button" onClick={() => setChosen(s)} aria-pressed={chosen === s} className={`rounded-xl border py-2 text-sm font-semibold ${chosen === s ? "border-forest bg-forest text-cream" : "border-ink/10 bg-paper"}`}>{fmtTime(s)}</button>
@@ -85,7 +85,7 @@ function Reschedule({ token, startIso, onDone }) {
           </div>
         )}
       </div>
-      <button type="button" disabled={!chosen || pending} onClick={() => start(async () => { const r = await rescheduleAction(token, chosen); onDone(r.ok ? { ok: true, message: "Done — your booking has been moved. We've sent you the new details." } : r); })} className="btn-primary btn-sm mt-5">
+      <button type="button" disabled={!chosen || pending} onClick={() => start(async () => { const r = await rescheduleAction(token, chosen); onDone(r.ok ? { ok: true, message: "Done. Your booking has been moved. We've sent you the new details." } : r); })} className="btn-primary btn-sm mt-5">
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Move my booking
       </button>
     </div>

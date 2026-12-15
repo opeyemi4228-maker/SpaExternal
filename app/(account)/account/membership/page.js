@@ -25,7 +25,7 @@ export default async function MyMembershipPage({ searchParams }) {
   return (
     <div className="container-page max-w-5xl py-14 sm:py-20">
       <Breadcrumbs items={[{ name: "My account", href: "/account" }, { name: "Membership", href: "/account/membership" }]} />
-      {welcome && sub?.status === "ACTIVE" && <Notice tone="success" className="mt-10" title={`Welcome to ${sub.plan.name}.`}>Your credits are ready to use — book whenever you like.</Notice>}
+      {welcome && sub?.status === "ACTIVE" && <Notice tone="success" className="mt-10" title={`Welcome to ${sub.plan.name}.`}>Your credits are ready to use. Book whenever you like.</Notice>}
       {!sub || sub.status === "PENDING" ? (
         <div className="mt-12">
           <h1 className="display-lg text-forest">No active <em>membership</em></h1>
@@ -44,9 +44,9 @@ export default async function MyMembershipPage({ searchParams }) {
           {sub.status === "PAST_DUE" && <Notice tone="warn" className="mt-8">Your last renewal didn’t go through. We’ll retry automatically; make sure your card has funds, or message us to pay another way.</Notice>}
           <dl className="mt-12 grid gap-px border-y border-ink/15 bg-ink/15 sm:grid-cols-3">
             {[
-              ["Member since", sub.startedAt ? fmtDate(sub.startedAt) : "—"],
+              ["Member since", sub.startedAt ? fmtDate(sub.startedAt) : "Not yet"],
               [sub.cancelAtPeriodEnd ? "Ends" : sub.status === "PAUSED" ? "Paused until" : "Renews", fmtDate((sub.status === "PAUSED" ? sub.pausedUntil : sub.currentPeriodEnd) ?? new Date())],
-              ["Minimum term ends", sub.minTermEnd ? fmtDate(sub.minTermEnd) : "—"],
+              ["Minimum term ends", sub.minTermEnd ? fmtDate(sub.minTermEnd) : "None"],
             ].map(([k, v]) => <div key={k} className="bg-cream px-6 py-6"><dt className="eyebrow-plain">{k}</dt><dd className="mt-2 font-display text-2xl text-forest">{v}</dd></div>)}
           </dl>
           <div className="mt-16 grid gap-16 lg:grid-cols-2">
@@ -62,7 +62,7 @@ export default async function MyMembershipPage({ searchParams }) {
                   ))}
                 </ul>
               ) : <p className="mt-6 text-stone">This month’s credits have been used. New ones arrive when your membership renews.</p>}
-              <ul className="mt-10 space-y-2 text-sm text-stone">{sub.plan.perks.map((p) => <li key={p}>— {p}</li>)}</ul>
+              <ul className="mt-10 space-y-2 text-sm text-stone">{sub.plan.perks.map((p) => <li key={p}>{p}</li>)}</ul>
             </section>
             <section aria-label="Manage membership">
               <MembershipControls status={sub.status} cancelAtPeriodEnd={sub.cancelAtPeriodEnd} pauseDaysLeft={Math.max(0, rules.membership.maxPauseDaysPerYear - sub.pauseDaysUsedThisYear)} />

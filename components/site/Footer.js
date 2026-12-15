@@ -19,7 +19,7 @@ export default async function Footer() {
   return (
     <footer className="mt-32 pb-16 sm:pb-0">
       {/* Closing invitation */}
-      <section className="relative isolate overflow-hidden bg-forest-deep text-cream">
+      <section className="footer-band relative isolate overflow-hidden bg-forest-deep text-cream">
         <Image src={IMG.flowerBath} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-35" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-forest-deep/40 to-forest-deep" />
         <div className="container-page flex flex-col items-start gap-10 py-28 sm:py-36 lg:flex-row lg:items-end lg:justify-between">
@@ -83,13 +83,13 @@ export default async function Footer() {
 
         <div className="container-page overflow-hidden" aria-hidden>
           <p className="select-none whitespace-nowrap text-center font-display font-light leading-[0.8] text-cream/[0.06]" style={{ fontSize: "clamp(4rem, 15.5vw, 15rem)" }}>
-            Rejuvenating
+            ESB Brand
           </p>
         </div>
 
         <div className="border-t border-cream/10">
           <div className="container-page flex flex-col gap-4 py-7 text-[0.7rem] uppercase tracking-[0.16em] text-cream/50 md:flex-row md:items-center md:justify-between">
-            <p>© {year} Rejuvenating Spa</p>
+            <p>© {year} ESB Brand</p>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               <li><Link href="/policies/cancellation-policy" className="hover:text-cream">Cancellation</Link></li>
               <li><Link href="/policies/refund-policy" className="hover:text-cream">Refunds</Link></li>

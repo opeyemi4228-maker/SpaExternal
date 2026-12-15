@@ -7,7 +7,7 @@ import TherapistPortrait from "@/components/cards/TherapistPortrait";
 export const revalidate = 300;
 export const metadata = {
   title: "Our therapists",
-  description: "Meet the specialist therapists at Rejuvenating Spa, Lekki — and book with the one you'd like.",
+  description: "Meet the specialist therapists at ESB Brand's Rejuvenating Spa & Aesthetics, Abuja, and book with the one you'd like.",
   alternates: { canonical: "/about/team" },
 };
 
@@ -19,7 +19,7 @@ export default async function TeamPage() {
         crumbs={[{ name: "Our story", href: "/about" }, { name: "Team", href: "/about/team" }]}
         eyebrow="The team"
         title={<>Specialists, <em>by name.</em></>}
-        intro="Every therapist is trained, certified and specialised. Choose the one you'd like when you book — or let us match you."
+        intro="Every therapist is trained, certified and specialised. Choose the one you'd like when you book, or let us match you."
       />
       <section className="container-page py-20 sm:py-28">
         {team.length ? (

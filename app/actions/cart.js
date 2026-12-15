@@ -18,7 +18,7 @@ async function stockFor(productId) {
 
 export async function addProductToCart(productId, quantity = 1) {
   const ip = await clientIp();
-  if (!rateLimit(`cart:${ip}`, 60, 60_000).ok) return { ok: false, error: "Too many requests — please slow down." };
+  if (!rateLimit(`cart:${ip}`, 60, 60_000).ok) return { ok: false, error: "Too many requests. Please slow down." };
   const product = await db.product.findUnique({ where: { id: String(productId) } });
   if (!product?.isPublished || product.type !== "RETAIL") return { ok: false, error: "This product isn't available." };
   const qty = Math.max(1, Math.min(20, Number(quantity) || 1));
@@ -26,7 +26,7 @@ export async function addProductToCart(productId, quantity = 1) {
   const existing = await db.cartItem.findFirst({ where: { cartId, productId: product.id, kind: "PRODUCT" } });
   const wanted = (existing?.quantity ?? 0) + qty;
   const onHand = await stockFor(product.id);
-  if (onHand <= 0) return { ok: false, error: "Sorry — this is out of stock." };
+  if (onHand <= 0) return { ok: false, error: "Sorry, this is out of stock." };
   if (wanted > onHand) return { ok: false, error: `Only ${onHand} left in stock.` };
   if (existing) await db.cartItem.update({ where: { id: existing.id }, data: { quantity: wanted } });
   else await db.cartItem.create({ data: { cartId, kind: "PRODUCT", productId: product.id, quantity: qty } });
@@ -137,4 +137,17 @@ export async function notifyWhenInStock(productId, contact) {
     update: {},
   });
   return { ok: true };
+}
+
+/** What the "added to bag" drawer shows: the bag at a glance and how far from free delivery. */
+export async function getBagSummary() {
+  const cart = await getCart();
+  return {
+    count: cart.count,
+    subtotal: cart.subtotal,
+    productsSubtotal: cart.productsSubtotal,
+    freeDeliveryOver: cart.freeDeliveryOver ?? null,
+    hasPhysical: cart.hasPhysical,
+    items: cart.items.map((i) => ({ id: i.id, name: i.name, subtitle: i.subtitle, image: i.image, quantity: i.quantity, total: i.total, href: i.href, productId: i.productId ?? null })),
+  };
 }

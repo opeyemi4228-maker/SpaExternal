@@ -86,7 +86,7 @@ export default async function PostPage({ params }) {
           image: post.coverImage,
           datePublished: post.publishAt?.toISOString(),
           dateModified: post.updatedAt.toISOString(),
-          author: post.author ? { "@type": "Person", name: `${post.author.firstName} ${post.author.lastName}` } : { "@type": "Organization", name: "Rejuvenating Spa" },
+          author: post.author ? { "@type": "Person", name: `${post.author.firstName} ${post.author.lastName}` } : { "@type": "Organization", name: "ESB Brand" },
           publisher: { "@id": abs("/#spa") },
           mainEntityOfPage: abs(`/blog/${post.slug}`),
         }}

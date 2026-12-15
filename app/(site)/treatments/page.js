@@ -11,8 +11,8 @@ export async function generateMetadata({ searchParams }) {
   const cats = await getServiceCategories();
   const cat = cats.find((c) => c.slug === category);
   return {
-    title: cat ? `${cat.name} in Lekki, Lagos` : "Treatments & prices",
-    description: cat ? `${cat.description} Book ${cat.name.toLowerCase()} online at Rejuvenating Spa, Lekki.` : "Our full menu of massages, facials, body treatments, nails, waxing and men's grooming in Lekki, Lagos — with prices and online booking.",
+    title: cat ? `${cat.name} in Abuja` : "Treatments & prices",
+    description: cat ? `${cat.description} Book ${cat.name.toLowerCase()} online at ESB Brand's Rejuvenating Spa & Aesthetics, Abuja.` : "Our full menu of massages, facials, body treatments, nails, waxing and men's grooming in Abuja, with prices and online booking.",
     alternates: { canonical: cat ? `/treatments?category=${cat.slug}` : "/treatments" },
   };
 }
@@ -56,7 +56,7 @@ export default async function TreatmentsPage({ searchParams }) {
         <aside className="space-y-5 lg:sticky lg:top-44 lg:self-start">
           <div className="card p-6">
             <p className="font-display text-2xl text-forest">Not sure what to book?</p>
-            <p className="mt-2 text-sm text-stone">Start with our Signature Glow Facial or a Swedish massage — or message us and we’ll recommend the right treatment.</p>
+            <p className="mt-2 text-sm text-stone">Start with our Signature Glow Facial or a Swedish massage, or message us and we’ll recommend the right treatment.</p>
             <Link href="/contact" className="btn-outline btn-sm mt-4">Ask a therapist</Link>
           </div>
           <div className="card p-6">

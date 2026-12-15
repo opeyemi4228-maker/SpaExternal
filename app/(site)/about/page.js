@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const page = await db.page.findUnique({ where: { slug: "our-story" } });
   return {
     title: page?.title ?? "Our story",
-    description: page?.seoDescription ?? page?.summary ?? "The story behind Rejuvenating Spa, a calm day spa in Lekki, Lagos.",
+    description: page?.seoDescription ?? page?.summary ?? "The story behind ESB Brand and its branches in Abuja.",
     alternates: { canonical: "/about" },
   };
 }
@@ -33,7 +33,7 @@ export default async function AboutPage() {
 
       <section className="container-page py-28 sm:py-36">
         <div className="grid gap-12 lg:grid-cols-12">
-          <p className="eyebrow lg:col-span-3" data-reveal>Rejuvenating Spa</p>
+          <p className="eyebrow lg:col-span-3" data-reveal>ESB Brand</p>
           <p className="lede lg:col-span-8" data-reveal>{page.summary}</p>
         </div>
       </section>

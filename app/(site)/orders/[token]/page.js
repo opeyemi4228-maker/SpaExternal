@@ -37,7 +37,7 @@ export default async function OrderPage({ params, searchParams }) {
         <div className="mb-10 bg-forest p-10 text-cream sm:p-14">
           <p className="eyebrow text-sage">Thank you</p>
           <h1 className="display-lg mt-5">Your order is <em>confirmed.</em></h1>
-          <p className="mt-3 text-cream/80">We’ve sent a confirmation to {order.email}. Keep this page — it updates as your order moves.</p>
+          <p className="mt-3 text-cream/80">We’ve sent a confirmation to {order.email}. Keep this page. It updates as your order moves.</p>
         </div>
       )}
       {!isNew && <h1 className="display-lg text-forest">Order {order.ref}</h1>}
@@ -49,7 +49,7 @@ export default async function OrderPage({ params, searchParams }) {
           {order.holdExpiresAt && <> Items are reserved until {fmtDateTime(order.holdExpiresAt)}.</>}
         </Notice>
       )}
-      {closed && <Notice tone="danger" className="mt-6">This order was {ORDER_STATUS_LABEL[order.status].toLowerCase()}. {order.status === "REFUNDED" && "Refunds reach your account in 3–10 working days."}</Notice>}
+      {closed && <Notice tone="danger" className="mt-6">This order was {ORDER_STATUS_LABEL[order.status].toLowerCase()}. {order.status === "REFUNDED" && "Refunds reach your account in 3 to 10 working days."}</Notice>}
 
       {!closed && order.status !== "PENDING_PAYMENT" && (
         <ol className="mt-10 grid gap-4" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
@@ -90,7 +90,7 @@ export default async function OrderPage({ params, searchParams }) {
           {order.giftCards.length > 0 && (
             <div className="mt-8 rounded-2xl bg-clay-light/60 p-5 text-sm">
               <p className="font-semibold text-ink">Gift cards</p>
-              <ul className="mt-2 space-y-1">{order.giftCards.map((g) => <li key={g.id}>{naira(g.initialValue)} for {g.recipientName} — {new Date(g.deliverAt) > new Date() ? `sends ${fmtDate(g.deliverAt)}` : "sent"}</li>)}</ul>
+              <ul className="mt-2 space-y-1">{order.giftCards.map((g) => <li key={g.id}>{naira(g.initialValue)} for {g.recipientName}, {new Date(g.deliverAt) > new Date() ? `sends ${fmtDate(g.deliverAt)}` : "sent"}</li>)}</ul>
             </div>
           )}
         </section>

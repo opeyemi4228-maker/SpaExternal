@@ -1,0 +1,8 @@
+import BranchPage, { branchMetadata } from "@/components/branches/BranchPage";
+
+export const revalidate = 300;
+export const metadata = branchMetadata("derma");
+
+export default function Page() {
+  return <BranchPage slug="derma" />;
+}

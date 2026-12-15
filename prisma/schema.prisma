@@ -1094,7 +1094,7 @@ model NewsletterSubscriber {
 /// Contact form, corporate wellness and group/bridal enquiries.
 model Enquiry {
   id        String   @id @default(cuid())
-  /// CONTACT | CORPORATE | GROUP | BRIDAL
+  /// CONTACT | CORPORATE | GROUP | BRIDAL | DERMA | SKINCARE | INSTITUTE | DENTAL (ESB branch enquiries)
   type      String
   name      String
   email     String

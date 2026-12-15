@@ -18,6 +18,9 @@ export const metadata = {
 
 export default async function BookPage({ searchParams }) {
   const sp = await searchParams;
+  // ?at=<ISO start> comes from a "next available" time picked elsewhere on the site.
+  const atDate = sp.at && sp.service ? new Date(sp.at) : null;
+  const at = atDate && !Number.isNaN(atDate.getTime()) && atDate > new Date() ? atDate : null;
   const [categories, therapists, client, rules, experiences] = await Promise.all([
     getServiceCategories(),
     getTherapists(),
@@ -111,7 +114,8 @@ export default async function BookPage({ searchParams }) {
           package: sp.package ?? null,
           guests: Number(sp.guests) || 1,
           staff: sp.staff ?? null,
-          date: sp.date ?? null,
+          date: at ? lagosDateKey(at) : sp.date ?? null,
+          start: at ? at.toISOString() : null,
           ref: sp.ref ?? null,
         }}
       />

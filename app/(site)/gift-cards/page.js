@@ -9,7 +9,7 @@ import { IMG } from "@/lib/images";
 
 export const metadata = {
   title: "Spa gift cards",
-  description: "Send a Rejuvenating Spa gift card in minutes — delivered by WhatsApp or email, today or on the day you choose. Valid for 12 months on any treatment or product.",
+  description: "Send an ESB Brand gift card in minutes, delivered by WhatsApp or email, today or on the day you choose. Valid for 12 months on any treatment or product.",
 };
 
 export default async function GiftCardsPage() {
@@ -24,7 +24,7 @@ export default async function GiftCardsPage() {
       <section className="bg-linen/60 py-16">
         <div className="container-page grid gap-8 md:grid-cols-4">
           {[
-            [Gift, "Any amount", `From ₦${rules.giftCard.minAmount.toLocaleString()} — spend it on treatments, packages or the shop.`],
+            [Gift, "Any amount", `From ₦${rules.giftCard.minAmount.toLocaleString()}. Spend it on treatments, packages or the shop.`],
             [CalendarHeart, "Perfectly timed", "Schedule it for a birthday morning or anniversary."],
             [Sparkles, "Balance carries over", "Unused value stays on the card for next time."],
             [ShieldCheck, `Valid ${rules.giftCard.validityMonths} months`, "Check the balance anytime with the code."],

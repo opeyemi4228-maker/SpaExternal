@@ -7,9 +7,9 @@ export async function GET(_req, { params }) {
   const { token } = await params;
   const b = await getManagedBooking(token);
   if (!b) return new Response("Not found", { status: 404 });
-  const summary = `${b.items[0].service.name} at Rejuvenating Spa`;
+  const summary = `${b.items[0].service.name} at ESB Brand, Rejuvenating Spa & Aesthetics`;
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rejuvenating Spa//Booking//EN", "BEGIN:VEVENT",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ESB Brand//Booking//EN", "BEGIN:VEVENT",
     `UID:${b.ref}@rejuvenatingspa.ng`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(b.start)}`, `DTEND:${stamp(b.end)}`,
     `SUMMARY:${summary}`, `LOCATION:${b.branch.address}\\, ${b.branch.city}`,
     `DESCRIPTION:Booking ${b.ref}. Please arrive 15 minutes early.`,

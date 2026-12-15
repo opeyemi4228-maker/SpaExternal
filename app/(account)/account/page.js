@@ -8,7 +8,6 @@ import { ORDER_STATUS_LABEL } from "@/lib/orders";
 import { naira } from "@/lib/money";
 import { fmtDate, fmtDateLong, fmtTime } from "@/lib/time";
 import { SITE_URL } from "@/lib/seo";
-import { signOutAction } from "@/app/actions/account";
 import ProfileForm from "@/components/account/ProfileForm";
 import CopyButton from "@/components/account/CopyButton";
 
@@ -19,7 +18,7 @@ const BOOKING_LABEL = { PENDING_PAYMENT: "Awaiting deposit", BOOKED: "Booked", C
 
 function Section({ id, title, action, children }) {
   return (
-    <section id={id} className="scroll-mt-32 border-t border-ink/15 pt-10" aria-labelledby={`h-${id}`}>
+    <section id={id} className="scroll-mt-10 border-t border-ink/15 pt-10" aria-labelledby={`h-${id}`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id={`h-${id}`} className="display-md text-forest">{title}</h2>
         {action}
@@ -52,7 +51,6 @@ export default async function AccountPage() {
         </div>
         <div className="flex flex-wrap items-center gap-6">
           <Link href="/book" className="btn-primary"><CalendarCheck className="h-4 w-4" strokeWidth={1.4} aria-hidden />Book a treatment</Link>
-          <form action={signOutAction}><button type="submit" className="link-line text-stone">Sign out</button></form>
         </div>
       </header>
 
@@ -74,7 +72,7 @@ export default async function AccountPage() {
 
       <div className="mt-20 grid gap-20 lg:grid-cols-12">
         <nav aria-label="Account sections" className="hidden lg:col-span-2 lg:block">
-          <ul className="sticky top-32 space-y-3 text-[0.7rem] uppercase tracking-[0.2em] text-stone">
+          <ul className="sticky top-10 space-y-3 text-[0.7rem] uppercase tracking-[0.2em] text-stone">
             {[["appointments", "Appointments"], ["credits", "Credits"], ["orders", "Orders"], ["membership", "Membership"], ["refer", "Refer a friend"], ["profile", "Profile"]].map(([id, l]) => (
               <li key={id}><a href={`#${id}`} className="hover:text-forest">{l}</a></li>
             ))}
@@ -99,7 +97,7 @@ export default async function AccountPage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-stone">Nothing booked yet. <Link href="/book" className="link">Find a time</Link> — it takes under two minutes.</p>
+              <p className="text-stone">Nothing booked yet. <Link href="/book" className="link">Find a time</Link>. It takes under two minutes.</p>
             )}
             {past.length > 0 && (
               <details className="mt-10">
