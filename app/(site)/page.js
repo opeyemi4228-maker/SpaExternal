@@ -53,14 +53,15 @@ export default async function HomePage() {
     <>
       {/* ── Hero: the brand, its promise, the two ways in ─────────── */}
       <section data-hero className="relative isolate flex min-h-[calc(100svh-3.5rem)] flex-col overflow-hidden bg-forest-deep text-cream lg:min-h-[min(100svh,56rem)]">
-        <Image src={IMG.poolLounge} alt="" fill priority sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep via-forest-deep/55 to-forest-deep/50" />
-        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-forest-deep/80 via-forest-deep/30 to-transparent lg:block" />
+        <Image src={IMG.poolLoungeWide} alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[60%_center]" />
+        {/* Shade only where the words sit (bottom, and the left on desktop) so the room keeps its light. */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep via-forest-deep/50 to-forest-deep/20 lg:via-forest-deep/25 lg:to-transparent" />
+        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-forest-deep/85 via-forest-deep/40 to-transparent lg:block" />
 
         <div className="container-page flex flex-1 flex-col justify-end pb-16 pt-10 sm:pb-20">
           <p className="eyebrow text-[#e9c39e]">{BRAND.name} · Abuja</p>
-          <h1 className="display-hero mt-5 max-w-[48rem] text-balance">
-            Skin, body and smile, <em className="text-[#f0d2b4]">under one name.</em>
+          <h1 className="display-hero mt-5 max-w-[48rem] text-balance lg:max-w-none">
+            Skin, body and smile,<br className="hidden lg:block" /> <em className="text-[#f0d2b4]">under one name.</em>
           </h1>
           <p className="mt-6 max-w-[36rem] text-base leading-relaxed text-cream/85 sm:text-[17px]">
             ESB Brand brings together a day spa, a derma and IV clinic, our own skincare kitchen and a skin institute, with a dental clinic opening soon. One standard of care across all five.
