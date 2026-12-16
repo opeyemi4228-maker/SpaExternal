@@ -3,7 +3,7 @@
 import { IMG } from "../../lib/images.js";
 
 export const BLOG_CATEGORIES = [
-  { name: "Skincare Tips", slug: "skincare-tips", description: "Practical routines for healthy skin in a warm, humid city." },
+  { name: "Skincare Tips", slug: "skincare-tips", description: "Practical routines for healthy skin in a warm city with a long dry season." },
   { name: "Wellness", slug: "wellness", description: "Rest, recovery and the habits that keep you well." },
   { name: "Self-Care", slug: "self-care", description: "Small rituals that make a big difference between visits." },
   { name: "Treatment Guides", slug: "treatment-guides", description: "What to expect, and how to choose the right treatment." },
@@ -71,7 +71,7 @@ Swedish massage uses long, flowing strokes, gentle kneading and light-to-medium 
 
 Deep tissue works slowly and firmly into the deeper layers of muscle and fascia. Your therapist uses forearms, elbows and sustained pressure on knots and tight bands.
 
-**Choose deep tissue if** you have persistent tension: the desk bound shoulders, the gym tight legs, the back that aches after a long drive across Lagos.
+**Choose deep tissue if** you have persistent tension: the desk bound shoulders, the gym tight legs, the back that aches after a long drive across Abuja.
 
 ## Will deep tissue hurt?
 
@@ -84,22 +84,22 @@ Book a **Swedish massage** and ask for "medium-firm with focus on my shoulders".
 [Book a Swedish massage](/treatments/swedish-massage) · [Book a deep tissue massage](/treatments/deep-tissue-massage)`,
   },
   {
-    slug: "skincare-routine-for-lagos-weather",
-    title: "A skincare routine for Lagos weather",
+    slug: "skincare-routine-for-abuja-weather",
+    title: "A skincare routine for Abuja weather",
     category: "skincare-tips",
     author: "ngozi-eze",
     cover: IMG.serumHand,
-    excerpt: "Heat, humidity, harmattan and hyperpigmentation, a facialist's routine built for the city we actually live in.",
+    excerpt: "Heat, harmattan, dry air and hyperpigmentation, a facialist's routine built for the city we actually live in.",
     services: ["signature-glow-facial", "brightening-vitamin-c-facial"],
     products: ["daily-defence-gel-cleanser", "vitamin-c-glow-serum", "barrier-repair-moisturiser"],
     featured: true,
-    body: `Most skincare advice is written for cold, dry climates. Lagos asks different questions of your skin: heat, high humidity for most of the year, a dusty harmattan, and strong sun that darkens every blemish.
+    body: `Most skincare advice is written for cold, dry climates. Abuja asks different questions of your skin: heat, a long dry season, a dusty harmattan that pulls moisture from your skin, and strong sun that darkens every blemish.
 
 ## Morning
 
 1. **Gentle gel cleanser.** You've been sweating overnight; a light, low-foam cleanser clears it without stripping.
 2. **Vitamin C serum.** Brightens, evens tone and boosts your sunscreen's protection.
-3. **Light moisturiser.** In humid months, a gel-cream is plenty.
+3. **Light moisturiser.** In the rainy months a gel-cream is plenty; in harmattan, switch to a richer cream.
 4. **Sunscreen, SPF 30 or higher, every day.** This is the single most effective thing you can do for dark marks. Rain or shine, indoors near windows too.
 
 ## Evening
@@ -407,7 +407,7 @@ You can choose your therapist when you book online, or choose "no preference" an
     category: "wellness",
     author: "emeka-obi",
     cover: IMG.yoga,
-    excerpt: "Burnout is expensive. How Lagos teams are using wellness days, vouchers and credits to look after their people.",
+    excerpt: "Burnout is expensive. How Abuja teams are using wellness days, vouchers and credits to look after their people.",
     services: [],
     products: [],
     body: `Stress shows up at work as sick days, mistakes and people quietly leaving. Wellness programmes don't have to be elaborate to make a difference.

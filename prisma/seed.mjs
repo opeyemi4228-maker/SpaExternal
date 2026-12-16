@@ -61,15 +61,16 @@ async function main() {
   ];
   const branch = await db.branch.create({
     data: {
-      name: "Rejuvenating Spa, Lekki",
-      slug: "lekki",
-      address: "14 Admiralty Way, Lekki Phase 1",
-      city: "Lagos",
+      // Placeholder until the real Abuja address is confirmed.
+      name: "Rejuvenating Spa, Abuja",
+      slug: "abuja",
+      address: "Wuse 2",
+      city: "Abuja",
       phone: "+2349012345678",
       whatsapp: "+2349012345678",
       email: "hello@rejuvenatingspa.ng",
-      latitude: 6.4474,
-      longitude: 3.4723,
+      latitude: 9.0765,
+      longitude: 7.4686,
       hours,
     },
   });
@@ -330,7 +331,7 @@ async function main() {
     P({ cat: "home-and-candles", name: "Lemongrass & Ginger Candle", price: 22000, size: "220 g · 45 hrs", stock: 12, images: [IMG.candle2], tagline: "Bright, fresh and uplifting.",
       description: "Hand-poured with lemongrass, ginger and a touch of lime.", ingredients: "Coconut wax, soy wax, fragrance oil, cotton wick.", howToUse: "Burn for 2 to 3 hours at a time." }),
     P({ cat: "home-and-candles", name: "Waffle Spa Robe", price: 38000, size: "One size", stock: 9, images: [IMG.bottleTowel], tagline: "The robe you'll want to live in.",
-      description: "Lightweight cotton waffle robe, breathable in Lagos heat, embroidered with our mark.", ingredients: "100% cotton.", howToUse: "Machine wash at 40°C." }),
+      description: "Lightweight cotton waffle robe, breathable in Abuja heat, embroidered with our mark.", ingredients: "100% cotton.", howToUse: "Machine wash at 40°C." }),
     P({ cat: "gift-sets", name: "The Calm Ritual Gift Set", price: 45000, compareAt: 51000, size: "Gift box", stock: 11, images: [IMG.bottleTowel, IMG.candle], tagline: "Candle, pillow mist and bath salts.", isFeatured: true,
       description: "Our Sandalwood & Oud candle, Lavender Calm pillow mist and a jar of mineral bath salts in a keepsake box with a handwritten card.", ingredients: "See individual products.", howToUse: "Give generously." }),
     P({ cat: "gift-sets", name: "Glow Essentials Trio", price: 52000, compareAt: 60000, size: "Gift box", stock: 7, images: [IMG.apothecary], tagline: "Cleanser, Vitamin C serum and SPF.", skinTypes: ["all"], concerns: ["hyperpigmentation", "dullness"],
@@ -350,11 +351,11 @@ async function main() {
   // ── Delivery zones ──
   await db.deliveryZone.createMany({
     data: [
-      { name: "Lekki, VI & Ikoyi", areas: ["Lekki Phase 1", "Victoria Island", "Ikoyi", "Oniru", "Osapa", "Chevron", "Agungi"], fee: 2500, eta: "Same or next working day", sort: 0 },
-      { name: "Ajah & Sangotedo", areas: ["Ajah", "Sangotedo", "Abraham Adesanya", "Awoyaya", "Lakowe"], fee: 3500, eta: "1 to 2 working days", sort: 1 },
-      { name: "Lagos Mainland", areas: ["Yaba", "Surulere", "Ikeja", "Maryland", "Gbagada", "Magodo", "Ogudu", "Festac"], fee: 4500, eta: "1 to 2 working days", sort: 2 },
-      { name: "Outer Lagos", areas: ["Ikorodu", "Epe", "Badagry", "Alimosho", "Ojo", "Agege"], fee: 6000, eta: "2 to 3 working days", sort: 3 },
-      { name: "Other states (Abuja, Port Harcourt, Ibadan…)", areas: ["Abuja", "Port Harcourt", "Ibadan", "Benin City", "Enugu", "Kano", "Other"], fee: 9000, eta: "3 to 5 working days", sort: 4 },
+      { name: "Wuse, Maitama & Asokoro", areas: ["Wuse", "Wuse 2", "Maitama", "Asokoro", "Central Business District", "Garki", "Utako"], fee: 2500, eta: "Same or next working day", sort: 0 },
+      { name: "Jabi, Gwarinpa & Life Camp", areas: ["Jabi", "Jahi", "Gwarinpa", "Life Camp", "Katampe", "Kado", "Mabushi", "Wuye"], fee: 3500, eta: "1 to 2 working days", sort: 1 },
+      { name: "Lugbe, Apo & Kubwa", areas: ["Lugbe", "Apo", "Gudu", "Lokogoma", "Galadimawa", "Kubwa", "Karu", "Nyanya"], fee: 4500, eta: "1 to 2 working days", sort: 2 },
+      { name: "Outer FCT", areas: ["Bwari", "Gwagwalada", "Kuje", "Mararaba", "Suleja", "Airport Road"], fee: 6000, eta: "2 to 3 working days", sort: 3 },
+      { name: "Other states (Lagos, Kaduna, Port Harcourt…)", areas: ["Lagos", "Kaduna", "Port Harcourt", "Ibadan", "Enugu", "Kano", "Other"], fee: 9000, eta: "3 to 5 working days", sort: 4 },
     ],
   });
 
@@ -381,7 +382,7 @@ async function main() {
   await db.testimonial.createMany({
     data: [
       { name: "Adaeze O.", detail: "Deep Tissue Massage", quote: "Tolu found knots I didn't know I had. I walked out two inches taller. Booking online took under a minute.", sort: 0 },
-      { name: "Kunle A.", detail: "Hot Towel Shave", quote: "Best shave I've had in Lagos, no bumps, no irritation. The team is professional and the space is beautiful.", sort: 1 },
+      { name: "Kunle A.", detail: "Hot Towel Shave", quote: "Best shave I've had in Abuja, no bumps, no irritation. The team is professional and the space is beautiful.", sort: 1 },
       { name: "Chioma & Dayo", detail: "Couples Retreat", quote: "We did the Couples Retreat for our anniversary. Calm, spotless, and the drinks afterwards were a lovely touch.", sort: 2 },
       { name: "Halima B.", detail: "Brightening Facial", quote: "After three facials with Ngozi my dark marks have faded more than a year of products managed alone.", sort: 3 },
       { name: "Temi F.", detail: "Prenatal Massage", quote: "At 30 weeks I could barely sleep. Amaka was so gentle and knowledgeable, I've booked again for next month.", sort: 4 },
@@ -458,7 +459,7 @@ async function main() {
   }
 
   console.log(`\n✓ Seeded: ${serviceDefs.length} treatments, ${pkgDefs.length} packages, ${productDefs.length} products, ${POSTS.length} posts, ${team.length} therapists, ${shifts.length} roster entries.`);
-  console.log(`\n  Website admin → /admin/login`);
+  console.log(`\n  Staff accounts (sign in through the Internal ops platform)`);
   console.log(`    owner@rejuvenatingspa.ng   (Owner)`);
   console.log(`    editor@rejuvenatingspa.ng  (Content editor)`);
   console.log(`    desk@rejuvenatingspa.ng    (Front desk)`);

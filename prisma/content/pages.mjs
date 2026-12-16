@@ -6,7 +6,7 @@ export const PAGES = [
     slug: "our-story",
     title: "Our story",
     summary: "A calm, unhurried place in the middle of a city that never slows down.",
-    body: `Rejuvenating Spa began with a simple idea: that in a city as busy as Lagos, rest shouldn't be a luxury you schedule once a year.
+    body: `Rejuvenating Spa began with a simple idea: that in a city as busy as Abuja, rest shouldn't be a luxury you schedule once a year.
 
 We built a place that feels like a deep breath, warm light, natural materials, the scent of eucalyptus and the quiet confidence of therapists who are very good at what they do.
 
@@ -216,7 +216,7 @@ export const FAQS = [
   { category: "Health", question: "Why do you need my health information?", answer: "Some conditions and medications affect which treatments and products are safe. Your answers are encrypted and only seen by your therapist and spa management." },
   { category: "Payments", question: "What payment methods do you accept?", answer: "Online: card, bank transfer and USSD via Paystack. At the spa: card, transfer, cash, gift cards, package credits and store credit. You can split a bill across methods." },
   { category: "Payments", question: "How do gift cards work?", answer: "Gift cards are delivered by WhatsApp or email on the date you choose, are valid for 12 months, and can be used across several visits, online or at the desk, and in our shop." },
-  { category: "Shop", question: "Where do you deliver?", answer: "Across Lagos within 1 to 3 working days, and to other states in 3 to 5 working days. You can also pick up free from the spa, usually the same day." },
+  { category: "Shop", question: "Where do you deliver?", answer: "Across Abuja and the FCT within 1 to 3 working days, and to other states in 3 to 5 working days. You can also pick up free from the spa, usually the same day." },
   { category: "Shop", question: "Can I return a product?", answer: "Unopened products can be returned within 14 days. If anything arrives damaged or causes a reaction, contact us and we'll sort it out." },
   { category: "Memberships", question: "How do memberships work?", answer: "Pay monthly for included treatments, member prices on everything else and priority booking. Minimum term is 3 months, you can pause for up to a month a year, and cancel from your account after that." },
 ];
