@@ -4,7 +4,7 @@ import { Lock, FlaskConical } from "lucide-react";
 import { db } from "@/lib/db";
 import { naira } from "@/lib/money";
 import { isLive } from "@/lib/payments/paystack";
-import { handlePaymentSuccess, markPaymentFailed, destinationFor } from "@/lib/payments";
+import { handlePaymentSuccess, markPaymentFailed, destinationFor, failureDestination } from "@/lib/payments";
 import Logo from "@/components/Logo";
 
 export const dynamic = "force-dynamic";
@@ -29,10 +29,10 @@ export default async function TestCheckout({ params }) {
   async function decline() {
     "use server";
     await markPaymentFailed(ref);
-    redirect(payment.purpose === "BOOKING" ? "/book?payment=failed" : payment.purpose === "ORDER" ? "/checkout?payment=failed" : "/memberships?payment=failed");
+    redirect(failureDestination(payment.purpose));
   }
 
-  const label = { BOOKING: "Booking deposit", ORDER: "Online order", MEMBERSHIP: "Membership" }[payment.purpose];
+  const label = { BOOKING: "Booking deposit", ORDER: "Online order", MEMBERSHIP: "Membership", COURSE: "Skin Institute course" }[payment.purpose];
   return (
     <main className="grid min-h-dvh place-items-center bg-linen px-4 py-10">
       <div className="w-full max-w-md">

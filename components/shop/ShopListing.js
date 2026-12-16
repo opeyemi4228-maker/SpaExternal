@@ -3,20 +3,22 @@ import { getProducts, getProductCategories } from "@/lib/catalog";
 import { ProductCard } from "@/components/cards";
 import { EmptyState } from "@/components/ui";
 import { PackageSearch, SlidersHorizontal, Search } from "lucide-react";
+import { PRODUCT_LINES } from "@/lib/branches";
 
-const CONCERNS = [["hyperpigmentation", "Dark marks"], ["dryness", "Dryness"], ["acne", "Breakouts"], ["dullness", "Dullness"], ["ageing", "Ageing"], ["sensitivity", "Sensitivity"]];
+const CONCERNS = [["hyperpigmentation", "Dark marks"], ["dryness", "Dryness"], ["acne", "Breakouts"], ["dullness", "Dullness"], ["ageing", "Ageing"], ["sensitivity", "Sensitivity"], ["skin-infections", "Scabs & infections"]];
 const SORTS = [["featured", "Featured"], ["new", "Newest"], ["price-asc", "Price: low to high"], ["price-desc", "Price: high to low"]];
 
 export default async function ShopListing({ category, searchParams }) {
   const { concern, sort = "featured", q, recommended } = searchParams;
-  const [products, categories] = await Promise.all([getProducts({ category, concern, sort, q, recommended: recommended === "1" }), getProductCategories()]);
+  const line = PRODUCT_LINES.some((l) => l.slug === searchParams.line) ? searchParams.line : undefined;
+  const [products, categories] = await Promise.all([getProducts({ category, concern, line, sort, q, recommended: recommended === "1" }), getProductCategories()]);
   const base = category ? `/shop/c/${category}` : "/shop";
   const href = (patch) => {
-    const p = new URLSearchParams(Object.entries({ concern, sort, q, recommended, ...patch }).filter(([, v]) => v && v !== "featured"));
+    const p = new URLSearchParams(Object.entries({ line, concern, sort, q, recommended, ...patch }).filter(([, v]) => v && v !== "featured"));
     const s = p.toString();
     return s ? `${base}?${s}` : base;
   };
-  const activeCount = [concern, q, recommended === "1" ? 1 : null].filter(Boolean).length;
+  const activeCount = [line, concern, q, recommended === "1" ? 1 : null].filter(Boolean).length;
   const total = categories.reduce((n, c) => n + c._count.products, 0);
 
   const tab = (active) =>
@@ -60,6 +62,12 @@ export default async function ShopListing({ category, searchParams }) {
               <button type="submit" aria-label="Search" className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-stone hover:text-ink"><Search className="h-4 w-4" strokeWidth={1.4} /></button>
             </form>
             <Link href={href({ recommended: recommended === "1" ? undefined : "1" })} scroll={false} className={`chip mt-6 text-xs ${recommended === "1" ? "chip-active" : ""}`} aria-pressed={recommended === "1"}>Therapist picks only</Link>
+            <p className="eyebrow-plain mb-4 mt-8">Made by</p>
+            <div className="flex flex-wrap gap-2">
+              {PRODUCT_LINES.map((l) => (
+                <Link key={l.slug} href={href({ line: line === l.slug ? undefined : l.slug })} scroll={false} className={`chip text-xs ${line === l.slug ? "chip-active" : ""}`} aria-pressed={line === l.slug}>{l.label}</Link>
+              ))}
+            </div>
           </div>
           <div>
             <p className="eyebrow-plain mb-4">Skin concern</p>

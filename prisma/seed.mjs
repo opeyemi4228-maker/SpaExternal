@@ -9,7 +9,7 @@ import "dotenv/config";
 import { config as loadEnv } from "dotenv";
 import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../lib/generated/prisma/index.js";
+import { PrismaClient, Prisma } from "../lib/generated/prisma/index.js";
 import { IMG } from "../lib/images.js";
 import { BLOG_CATEGORIES, POSTS } from "./content/blog.mjs";
 import { PAGES, FAQS } from "./content/pages.mjs";
@@ -31,9 +31,14 @@ const slugify = (s) => s.toLowerCase().replace(/['’]/g, "").replace(/&/g, "and
 const lagos = (dateKey, hhmm) => new Date(`${dateKey}T${hhmm}:00+01:00`);
 const dateKey = (d) => new Date(d.getTime() + 3600000).toISOString().slice(0, 10);
 
+/**
+ * Empties this schema's tables only. The database is shared with the Internal
+ * ops platform, whose own tables (entities, meta, sessions…) must never be touched.
+ */
 async function wipe() {
-  const tables = await db.$queryRaw`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
-  if (tables.length) await db.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} CASCADE`);
+  const ours = new Set(Object.values(Prisma.ModelName));
+  const tables = (await db.$queryRaw`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`).map((t) => t.tablename).filter((t) => ours.has(t) || (t.startsWith("_") && t !== "_prisma_migrations")); // _X = Prisma's implicit many-to-many tables
+  if (tables.length) await db.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t}"`).join(", ")} RESTRICT`);
 }
 
 async function main() {
@@ -336,13 +341,43 @@ async function main() {
       description: "Our Sandalwood & Oud candle, Lavender Calm pillow mist and a jar of mineral bath salts in a keepsake box with a handwritten card.", ingredients: "See individual products.", howToUse: "Give generously." }),
     P({ cat: "gift-sets", name: "Glow Essentials Trio", price: 52000, compareAt: 60000, size: "Gift box", stock: 7, images: [IMG.apothecary], tagline: "Cleanser, Vitamin C serum and SPF.", skinTypes: ["all"], concerns: ["hyperpigmentation", "dullness"],
       description: "Our facialists' three essentials for even, glowing skin: Daily Defence Cleanser, Vitamin C Glow Serum and Mineral Sun Shield SPF 50.", ingredients: "See individual products.", howToUse: "Cleanse, serum, SPF, every morning." }),
+
+    // ── Derma Aesthetics & Pharmaceuticals: the ESB product line (placeholders until the real range is listed) ──
+    ...[
+      { cat: "skincare", name: "ESB Brightening Serum", price: 28000, size: "30 ml", stock: 20, images: [IMG.serumHand], tagline: "For a brighter, more even tone.", skinTypes: ["all"], concerns: ["hyperpigmentation", "dullness"], isFeatured: true,
+        description: "A lightweight daily serum from the ESB clinic range, used alongside our brightening treatments.", howToUse: "Apply 3 to 4 drops after cleansing, morning and night. Always follow with sunscreen in the day." },
+      { cat: "skincare", name: "ESB Even Tone Cream", price: 24000, size: "50 ml", stock: 18, images: [IMG.creamJar], tagline: "Daily moisture for uneven skin.", skinTypes: ["all"], concerns: ["hyperpigmentation"],
+        description: "A rich daily cream from the ESB clinic range for skin with dark marks and uneven patches.", howToUse: "Apply to clean skin morning and night." },
+      { cat: "skincare", name: "ESB Gentle Clinic Cleanser", price: 15000, size: "150 ml", stock: 25, images: [IMG.whiteTube], tagline: "Clean skin without the tight feeling.", skinTypes: ["all"], concerns: ["sensitivity"],
+        description: "The cleanser we use before every clinic treatment, gentle enough for daily use.", howToUse: "Massage onto damp skin, then rinse." },
+      { cat: "skincare", name: "ESB Daily Sun Fluid SPF 50", price: 19000, size: "50 ml", stock: 30, images: [IMG.apothecary], tagline: "The step that protects every treatment.", skinTypes: ["all"], concerns: ["hyperpigmentation", "ageing"], therapistRecommended: true,
+        description: "A sheer daily sunscreen from the ESB clinic range. Sun protection is what keeps brightening results.", howToUse: "Apply generously as the last step every morning. Reapply every 2 hours outdoors." },
+    ].map((o) => ({ ...P(o), brand: "ESB Derma", line: "derma" })),
+
+    // ── Skincare Kitchen: handmade creams, grouped by concern (placeholders until the real range is listed) ──
+    ...[
+      { cat: "skincare", name: "Clear Skin Cream", price: 12000, size: "50 g", stock: 24, images: [IMG.facialCream], tagline: "For skin prone to acne and pimples.", skinTypes: ["oily", "combination"], concerns: ["acne"], isFeatured: true,
+        description: "A light cream made by hand in our kitchen for faces prone to acne and pimples." },
+      { cat: "skincare", name: "Spot Calm Night Cream", price: 13500, size: "50 g", stock: 15, images: [IMG.creamJar], tagline: "Overnight care for breakouts.", skinTypes: ["all"], concerns: ["acne", "hyperpigmentation"],
+        description: "A handmade night cream for active spots and the marks they leave behind." },
+      { cat: "skincare", name: "Even Tone Cream", price: 14000, size: "50 g", stock: 20, images: [IMG.serumHand], tagline: "For dark marks and uneven patches.", skinTypes: ["all"], concerns: ["hyperpigmentation"],
+        description: "Made by hand for skin discolouration: dark marks, uneven patches and marks left by old spots." },
+      { cat: "body-care", name: "Dark Spot Body Butter", price: 12500, size: "200 g", stock: 14, images: [IMG.bodyCare], tagline: "Even tone, from neck to knees.", skinTypes: ["all"], concerns: ["hyperpigmentation", "dryness"],
+        description: "A rich handmade body butter for discoloured areas such as knees, elbows and underarms." },
+      { cat: "body-care", name: "Soothing Body Balm", price: 11000, size: "100 g", stock: 18, images: [IMG.apothecary], tagline: "For scabs and irritated skin on the body.", skinTypes: ["all"], concerns: ["skin-infections"],
+        description: "A soothing balm made by hand for irritated, broken or scabbed skin on the body. If a problem spreads, is painful or comes with a fever, see a doctor." },
+      { cat: "body-care", name: "Body Recovery Cream", price: 12000, size: "200 g", stock: 12, images: [IMG.creamJar], tagline: "Daily care while skin heals.", skinTypes: ["all"], concerns: ["skin-infections", "dryness"],
+        description: "A gentle everyday body cream for skin recovering from irritation or infection." },
+      { cat: "skincare", name: "Rich Repair Cream", price: 13000, size: "50 g", stock: 16, images: [IMG.facialCream], tagline: "For dry, rough or sensitive skin.", skinTypes: ["dry", "sensitive"], concerns: ["dryness", "sensitivity"],
+        description: "A handmade cream for dry, rough or easily upset skin, including in the harmattan." },
+    ].map((o) => ({ ...P(o), brand: "ESB Skincare Kitchen", line: "skincare-kitchen", howToUse: o.howToUse ?? "Apply a thin layer to clean skin once or twice a day. Patch test first on a small area." })),
   ];
   const products = {};
   for (const [i, p] of productDefs.entries()) {
     const { cat, stock, ...rest } = p;
     const slug = slugify(p.name);
     products[slug] = await db.product.create({
-      data: { ...rest, slug, sku: `RB-${String(i + 1).padStart(3, "0")}`, categoryId: pcats[cat].id, cost: Math.round(p.price * 0.4), reorderLevel: 5, stock: { create: { branchId: branch.id, onHand: stock } } },
+      data: { ...rest, slug, sku: `${{ derma: "ESD", "skincare-kitchen": "SKK" }[p.line] ?? "RB"}-${String(i + 1).padStart(3, "0")}`, categoryId: pcats[cat].id, cost: Math.round(p.price * 0.4), reorderLevel: 5, stock: { create: { branchId: branch.id, onHand: stock } } },
     });
     if (stock) await db.stockMovement.create({ data: { productId: products[slug].id, branchId: branch.id, quantity: stock, reason: "DELIVERY", reference: "OPENING-STOCK" } });
   }
@@ -358,6 +393,42 @@ async function main() {
       { name: "Other states (Lagos, Kaduna, Port Harcourt…)", areas: ["Lagos", "Kaduna", "Port Harcourt", "Ibadan", "Enugu", "Kano", "Other"], fee: 9000, eta: "3 to 5 working days", sort: 4 },
     ],
   });
+
+  // ── Skin Institute: courses and dates (placeholders until the founder confirms fees and dates) ──
+  const inDays = (n) => { const d = new Date(Date.now() + n * 86400000); return dateKey(d); };
+  const courseDefs = [
+    {
+      slug: "foundations-of-skin-care", title: "Foundations of Skin Care", level: "Beginner", duration: "4 weeks, Monday to Thursday", fee: 350000, deposit: 100000, image: IMG.facialTools,
+      summary: "Start here: how skin works, skin types and concerns, and how to build a routine for a client.",
+      description: "A hands-on introduction for anyone who wants to learn about skin, with no experience needed.\n\nYou will spend most of your time practising, with small classes so the founder can work with each student.",
+      outcomes: ["Explain how skin works and what changes it", "Recognise common skin types and concerns", "Carry out a basic skin consultation", "Recommend a simple daily routine"],
+      intakes: [[21, 49, "Mon to Thu, 10am to 3pm", 10], [77, 105, "Mon to Thu, 10am to 3pm", 10]],
+    },
+    {
+      slug: "professional-facial-therapy", title: "Professional Facial Therapy", level: "Intermediate", duration: "6 weeks, Monday to Friday", fee: 550000, deposit: 150000, image: IMG.facialMask,
+      summary: "Learn to give professional facials, from consultation and cleansing to massage, masks and aftercare.",
+      description: "For students who have finished Foundations of Skin Care or already work in beauty.\n\nYou will practise every step of a professional facial on models in the clinic.",
+      outcomes: ["Plan a facial from a skin consultation", "Cleanse, exfoliate and extract safely", "Give a facial massage", "Choose masks and products for each skin type", "Give clear aftercare advice"],
+      intakes: [[35, 77, "Mon to Fri, 9am to 4pm", 8]],
+    },
+    {
+      slug: "skin-analysis-masterclass", title: "Skin Analysis Masterclass", level: "One day", duration: "1 day", fee: 85000, deposit: null, image: IMG.facialCream,
+      summary: "A focused day on reading skin: what to look for, what to ask and when to refer a client on.",
+      description: "A one-day class for beauty professionals and keen beginners.\n\nBring a notebook; we provide everything else, including lunch.",
+      outcomes: ["Read skin type and condition by sight and touch", "Ask the right consultation questions", "Know when to refer a client to a doctor"],
+      intakes: [[12, null, "Saturday, 10am to 4pm", 12], [40, null, "Saturday, 10am to 4pm", 12]],
+    },
+  ];
+  for (const [sort, c] of courseDefs.entries()) {
+    const { intakes, ...data } = c;
+    await db.course.create({
+      data: {
+        ...data,
+        sort,
+        intakes: { create: intakes.map(([start, end, schedule, seats]) => ({ startDate: lagos(inDays(start), "10:00"), endDate: end ? lagos(inDays(end), "15:00") : null, schedule, seats })) },
+      },
+    });
+  }
 
   // ── Promotions ──
   await db.promotion.createMany({
@@ -458,7 +529,7 @@ async function main() {
     });
   }
 
-  console.log(`\n✓ Seeded: ${serviceDefs.length} treatments, ${pkgDefs.length} packages, ${productDefs.length} products, ${POSTS.length} posts, ${team.length} therapists, ${shifts.length} roster entries.`);
+  console.log(`\n✓ Seeded: ${serviceDefs.length} treatments, ${pkgDefs.length} packages, ${productDefs.length} products, ${POSTS.length} posts, ${courseDefs.length} courses, ${team.length} therapists, ${shifts.length} roster entries.`);
   console.log(`\n  Staff accounts (sign in through the Internal ops platform)`);
   console.log(`    owner@rejuvenatingspa.ng   (Owner)`);
   console.log(`    editor@rejuvenatingspa.ng  (Content editor)`);

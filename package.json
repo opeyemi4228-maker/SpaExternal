@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Rejuvenating Spa — System 2: Client Website & Store (booking, shop, gift cards, memberships, blog, client accounts, website admin).",
+  "description": "Rejuvenating Spa \u2014 System 2: Client Website & Store (booking, shop, gift cards, memberships, blog, client accounts, website admin).",
   "engines": {
     "node": ">=20.9"
   },
@@ -19,6 +19,8 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "node prisma/seed.mjs",
     "db:studio": "prisma studio",
+    "branch:open": "node scripts/branch-status.mjs open",
+    "branch:close": "node scripts/branch-status.mjs close",
     "postinstall": "prisma generate",
     "test": "node --test \"tests/**/*.test.mjs\""
   },

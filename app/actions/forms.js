@@ -36,13 +36,28 @@ const enquirySchema = z.object({
   message: z.string().trim().min(10, "Tell us a little more (at least 10 characters)").max(3000),
   guests: z.coerce.number().int().min(0).max(500).optional(),
   date: z.string().optional().or(z.literal("")),
+  // Consultation and appointment requests (Derma, Dental)
+  consultation: z.string().optional(),
+  interest: z.string().trim().max(80).optional().or(z.literal("")),
+  time: z.enum(["MORNING", "AFTERNOON", "EVENING", "ANY"]).optional(),
 });
 
 export async function submitEnquiry(_prev, formData) {
   if (await limited("enquiry", 5)) return { ok: false, error: "Too many messages. Please try again shortly." };
   if (formData.get("website")) return { ok: true }; // honeypot
-  const parsed = enquirySchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ok: false, errors: z.flattenError(parsed.error).fieldErrors };
+  const raw = Object.fromEntries(formData);
+  // A consultation request says what it is about through its fields; a note is optional.
+  if (raw.consultation && String(raw.message ?? "").trim().length < 10) raw.message = `Consultation request${raw.interest ? `: ${raw.interest}` : ""}. ${String(raw.message ?? "").trim()}`.trim();
+  const parsed = enquirySchema.safeParse(raw);
+  const consultErrors = {};
+  if (raw.consultation) {
+    const date = String(raw.date ?? "");
+    if (!String(raw.phone ?? "").trim()) consultErrors.phone = ["We need a number to confirm your time."];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < new Date(Date.now() + 3600e3).toISOString().slice(0, 10)) consultErrors.date = ["Choose a date from today onwards."];
+  }
+  if (!parsed.success || Object.keys(consultErrors).length) {
+    return { ok: false, errors: { ...(parsed.success ? {} : z.flattenError(parsed.error).fieldErrors), ...consultErrors } };
+  }
   const d = parsed.data;
   if (d.phone && !normalizePhone(d.phone)) return { ok: false, errors: { phone: ["Please enter a valid phone number."] } };
   const e = await db.enquiry.create({
@@ -53,10 +68,11 @@ export async function submitEnquiry(_prev, formData) {
       phone: d.phone ? normalizePhone(d.phone) : null,
       company: d.company || null,
       message: d.message,
-      meta: { guests: d.guests ?? null, date: d.date || null },
+      meta: { guests: d.guests ?? null, date: d.date || null, ...(d.consultation ? { consultation: true, interest: d.interest || null, time: d.time ?? "ANY" } : {}) },
     },
   });
-  await alertStaff("staff_alert", { subject: `New ${d.type.toLowerCase()} enquiry`, text: `New ${d.type.toLowerCase()} enquiry from ${d.name} (${d.email}${d.phone ? `, ${d.phone}` : ""}). Open the admin to reply. #${e.id.slice(-6)}` });
+  const kind = d.consultation ? `${d.type.toLowerCase()} consultation request${d.date ? ` for ${d.date}${d.time && d.time !== "ANY" ? ` (${d.time.toLowerCase()})` : ""}` : ""}` : `${d.type.toLowerCase()} enquiry`;
+  await alertStaff("staff_alert", { subject: `New ${kind}`, text: `New ${kind} from ${d.name} (${d.email}${d.phone ? `, ${d.phone}` : ""}). Open the admin to reply. #${e.id.slice(-6)}` });
   return { ok: true };
 }
 

@@ -37,6 +37,7 @@ function initialState(initial, data) {
   return {
     mode: isPkg ? "experience" : "service",
     serviceSlug: !isPkg ? initial.service : null,
+    category: initial.category ?? null,
     packageSlug: isPkg ? initial.package : null,
     addOnIds: [],
     guests: Math.min(Math.max(initial.guests || 1, 1), data.rules.maxGuests),
@@ -224,7 +225,7 @@ function StepTitle({ title, children }) {
 // ─── Step 1: treatment ─────────────────────────────────────────────────────
 
 function StepTreatment({ data, s, set, client, onPicked }) {
-  const [tab, setTab] = useState(s.mode === "experience" ? "experiences" : data.categories.find((c) => c.services.some((x) => x.slug === s.serviceSlug))?.slug ?? data.categories[0]?.slug);
+  const [tab, setTab] = useState(s.mode === "experience" ? "experiences" : data.categories.find((c) => c.services.some((x) => x.slug === s.serviceSlug))?.slug ?? data.categories.find((c) => c.slug === s.category)?.slug ?? data.categories[0]?.slug);
   const category = data.categories.find((c) => c.slug === tab);
   const chosen = data.categories.flatMap((c) => c.services).find((x) => x.slug === s.serviceSlug);
 

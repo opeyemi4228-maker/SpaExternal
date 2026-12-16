@@ -3,7 +3,8 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight, MapPin, Phone, MessageCircle } from "lucide-react";
 import { IMG } from "@/lib/images";
 import { getSiteInfo } from "@/lib/site";
-import { BRAND, BRANCHES } from "@/lib/branches";
+import { BRAND } from "@/lib/branches";
+import { getBranches } from "@/lib/branch-status";
 
 export const revalidate = 300;
 export const metadata = {
@@ -46,8 +47,8 @@ function BranchCard({ b, wide = false }) {
 }
 
 export default async function HomePage() {
-  const site = await getSiteInfo();
-  const [spa, ...rest] = BRANCHES;
+  const [site, branches] = await Promise.all([getSiteInfo(), getBranches()]);
+  const [spa, ...rest] = branches;
 
   return (
     <>

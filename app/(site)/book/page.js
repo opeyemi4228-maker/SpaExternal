@@ -111,6 +111,7 @@ export default async function BookPage({ searchParams }) {
         client={clientInfo}
         initial={{
           service: sp.service ?? null,
+          category: sp.category ?? null,
           package: sp.package ?? null,
           guests: Number(sp.guests) || 1,
           staff: sp.staff ?? null,

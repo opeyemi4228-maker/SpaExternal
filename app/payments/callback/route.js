@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { handlePaymentSuccess, destinationFor } from "@/lib/payments";
+import { handlePaymentSuccess, destinationFor, failureDestination } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +12,7 @@ export async function GET(req) {
     const res = await handlePaymentSuccess(ref);
     if (res.payment) {
       if (!res.ok && res.payment.status !== "SUCCESS") {
-        const back = { BOOKING: "/book?payment=failed", ORDER: "/checkout?payment=failed", MEMBERSHIP: "/memberships?payment=failed" }[res.payment.purpose];
-        return NextResponse.redirect(new URL(back, base));
+        return NextResponse.redirect(new URL(failureDestination(res.payment.purpose), base));
       }
       return NextResponse.redirect(new URL(await destinationFor(res.payment), base));
     }

@@ -559,6 +559,8 @@ model Product {
   compareAt            Int?
   cost                 Int?
   reorderLevel         Int              @default(5)
+  /// spa | derma | skincare-kitchen: the ESB branch that makes and sells it
+  line                 String           @default("spa")
   therapistRecommended Boolean          @default(false)
   isPublished          Boolean          @default(true)
   isFeatured           Boolean          @default(false)
@@ -574,6 +576,8 @@ model Product {
   cartItems            CartItem[]
   notify               StockNotification[]
   blogPosts            BlogPost[]       @relation("PostProducts")
+
+  @@index([line])
 }
 
 /// One shared stock count per product per branch — the desk and the website sell from this row.
@@ -757,7 +761,7 @@ model Payment {
   ref            String        @unique
   /// PAYSTACK | FLUTTERWAVE | TEST | CASH | CARD | TRANSFER | GIFT_CARD | CREDIT | STORE_CREDIT
   provider       String
-  /// BOOKING | ORDER | MEMBERSHIP
+  /// BOOKING | ORDER | MEMBERSHIP | COURSE
   purpose        String
   amount         Int
   status         PaymentStatus @default(PENDING)
@@ -769,6 +773,8 @@ model Payment {
   subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
   giftCardId     String?
   giftCard       GiftCard?     @relation(fields: [giftCardId], references: [id])
+  courseApplicationId String?
+  courseApplication   CourseApplication? @relation(fields: [courseApplicationId], references: [id])
   email          String?
   gatewayRef     String?
   channel        String?
@@ -779,6 +785,7 @@ model Payment {
 
   @@index([bookingId])
   @@index([orderId])
+  @@index([courseApplicationId])
 }
 
 /// Idempotency for gateway webhooks — a replayed event is ignored.
@@ -1153,4 +1160,76 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([createdAt])
+}
+
+// ─── Skin Institute ─────────────────────────────────────────────────────────
+
+/// A course the Skin Institute teaches. Fees are whole Naira.
+model Course {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  /// Markdown
+  description String
+  outcomes    String[]
+  /// Human text, e.g. "4 weeks, Mon to Thu"
+  duration    String
+  level       String?
+  fee         Int
+  /// Optional deposit that holds a seat; the balance is due before the start date
+  deposit     Int?
+  image       String?
+  isPublished Boolean  @default(true)
+  sort        Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  intakes     CourseIntake[]
+}
+
+/// One run of a course with its own dates and seats.
+model CourseIntake {
+  id           String   @id @default(cuid())
+  courseId     String
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  startDate    DateTime
+  endDate      DateTime?
+  /// Human text, e.g. "Mon to Thu, 10am to 3pm"
+  schedule     String?
+  seats        Int
+  isOpen       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  applications CourseApplication[]
+
+  @@index([courseId, startDate])
+}
+
+model CourseApplication {
+  id          String   @id @default(cuid())
+  ref         String   @unique
+  accessToken String   @unique
+  intakeId    String
+  intake      CourseIntake @relation(fields: [intakeId], references: [id])
+  firstName   String
+  lastName    String
+  email       String
+  phone       String
+  experience  String?
+  motivation  String?
+  /// FULL | DEPOSIT
+  payOption   String   @default("FULL")
+  amountDue   Int
+  amountPaid  Int      @default(0)
+  /// PENDING_PAYMENT | DEPOSIT_PAID | PAID | ACCEPTED | DECLINED | CANCELLED
+  status      String   @default("PENDING_PAYMENT")
+  paidAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  payments    Payment[]
+
+  @@index([intakeId, status])
+  @@index([email])
 }
