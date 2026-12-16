@@ -89,7 +89,12 @@ export default async function Footer() {
 
         <div className="border-t border-cream/10">
           <div className="container-page flex flex-col gap-4 py-7 text-[0.7rem] uppercase tracking-[0.16em] text-cream/50 md:flex-row md:items-center md:justify-between">
-            <p>© {year} ESB Brand</p>
+            <p>
+              © {year} ESB Brand
+              <span className="mx-2 opacity-60" aria-hidden>·</span>
+              Made by{" "}
+              <a href="https://www.bitlayerx.com" target="_blank" rel="noopener" className="text-cream/70 underline-offset-4 hover:text-cream hover:underline">BitLayerx Technologies</a>
+            </p>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               <li><Link href="/policies/cancellation-policy" className="hover:text-cream">Cancellation</Link></li>
               <li><Link href="/policies/refund-policy" className="hover:text-cream">Refunds</Link></li>
